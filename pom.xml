@@ -38,8 +38,6 @@
         <gpg.skip>true</gpg.skip>
         <skipTests>false</skipTests>
         <skipITs>false</skipITs>
-        <git.commit.id>unknown</git.commit.id>
-        <git.branch>unknown</git.branch>
         <gpg.fingerprint>not-provided</gpg.fingerprint>
     </properties>
 
@@ -186,12 +184,12 @@
                         </goals>
                         <configuration>
                             <target>
-                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.version=${project.version}" append="false"/>
-                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.commit=${git.commit.id}" append="true"/>
-                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.branch=${git.branch}" append="true"/>
-                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.java.release=${maven.compiler.release}" append="true"/>
-                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.build.time=${maven.build.timestamp}" append="true"/>
-                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.gpg.fingerprint=${gpg.fingerprint}" append="true"/>
+                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.version=${project.version}${line.separator}" append="false"/>
+                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.commit=${git.commit.id.full}${line.separator}" append="true"/>
+                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.branch=${git.branch}${line.separator}" append="true"/>
+                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.java.release=${maven.compiler.release}${line.separator}" append="true"/>
+                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.build.time=${maven.build.timestamp}${line.separator}" append="true"/>
+                                <echo file="${project.build.directory}/filehash-build.properties" message="filehash.gpg.fingerprint=${gpg.fingerprint}${line.separator}" append="true"/>
                             </target>
                         </configuration>
                     </execution>
@@ -209,7 +207,7 @@
                             <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
                         </manifest>
                         <manifestEntries>
-                            <Built-Commit>${git.commit.id}</Built-Commit>
+                            <Built-Commit>${git.commit.id.full}</Built-Commit>
                             <Built-Branch>${git.branch}</Built-Branch>
                             <Built-Java-Release>${maven.compiler.release}</Built-Java-Release>
                             <GPG-Key-Fingerprint>${gpg.fingerprint}</GPG-Key-Fingerprint>
@@ -252,7 +250,6 @@
                         <configuration>
                             <imageName>filehash</imageName>
                             <mainClass>de.spiritscorp.FileHash.Main</mainClass>
-                            <fallback>false</fallback>
                             <buildArgs>
                                 <buildArg>-O2</buildArg>
                             </buildArgs>
