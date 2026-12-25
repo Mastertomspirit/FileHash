@@ -41,8 +41,10 @@
         <pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
         <pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
         <pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
-        <module.name>de.spiritscorp.filehash</module.name>
+        <module.name>de.spiritscorp.FileHash</module.name>
         <main.class>de.spiritscorp.FileHash.Main</main.class>
+        <module.path.separator>:</module.path.separator>
+        <jlink.executable>${java.home}/bin/jlink</jlink.executable>
         <jpackage.executable>${java.home}/bin/jpackage</jpackage.executable>
         <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.png</jpackage.icon>
         <pl_git.commit.id.plugin.version>10.0.1</pl_git.commit.id.plugin.version>
@@ -232,6 +234,7 @@
                         </goals>
                         <configuration>
                             <target>
+                                <delete dir="${project.build.directory}/customjre"/>
                                 <delete dir="${project.build.directory}/jpackage"/>
                                 <delete dir="${project.build.directory}/jpackage-input"/>
                                 <mkdir dir="${project.build.directory}/jpackage-input"/>
@@ -321,6 +324,8 @@
                 </os>
             </activation>
             <properties>
+                <module.path.separator>;</module.path.separator>
+                <jlink.executable>${java.home}/bin/jlink.exe</jlink.executable>
                 <jpackage.executable>${java.home}/bin/jpackage.exe</jpackage.executable>
                 <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.ico</jpackage.icon>
             </properties>
@@ -333,6 +338,7 @@
                 </os>
             </activation>
             <properties>
+                <jlink.executable>${java.home}/bin/jlink</jlink.executable>
                 <jpackage.executable>${java.home}/bin/jpackage</jpackage.executable>
                 <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.png</jpackage.icon>
             </properties>
@@ -347,6 +353,29 @@
                         <version>${pl_exec.maven.plugin.version}</version>
                         <executions>
                             <execution>
+                                <id>jlink-runtime</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${jlink.executable}</executable>
+                                    <arguments>
+                                        <argument>--module-path</argument>
+                                        <argument>${project.build.directory}/${project.build.finalName}.jar${module.path.separator}${java.home}/jmods</argument>
+                                        <argument>--add-modules</argument>
+                                        <argument>${module.name}</argument>
+                                        <argument>--launcher</argument>
+                                        <argument>filehash=${module.name}/${main.class}</argument>
+                                        <argument>--compress=zip-6</argument>
+                                        <argument>--no-header-files</argument>
+                                        <argument>--no-man-pages</argument>
+                                        <argument>--output</argument>
+                                        <argument>${project.build.directory}/customjre</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                            <execution>
                                 <id>jpackage-image</id>
                                 <phase>package</phase>
                                 <goals>
@@ -359,10 +388,10 @@
                                         <argument>app-image</argument>
                                         <argument>--name</argument>
                                         <argument>FileHash</argument>
-                                        <argument>--module-path</argument>
-                                        <argument>${project.build.directory}/${project.build.finalName}.jar</argument>
                                         <argument>--module</argument>
                                         <argument>${module.name}/${main.class}</argument>
+                                        <argument>--runtime-image</argument>
+                                        <argument>${project.build.directory}/customjre</argument>
                                         <argument>--input</argument>
                                         <argument>${project.build.directory}/jpackage-input</argument>
                                         <argument>--dest</argument>

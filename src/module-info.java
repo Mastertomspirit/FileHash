@@ -1,4 +1,4 @@
-module de.spiritscorp.filehash {
+module de.spiritscorp.FileHash {
     requires java.desktop;
 
     exports de.spiritscorp.FileHash;
