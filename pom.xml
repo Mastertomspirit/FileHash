@@ -6,12 +6,13 @@
 
     <groupId>de.spiritscorp</groupId>
     <artifactId>filehash</artifactId>
-    <version>1.2.0-SNAPSHOT</version>
+    <version>1.1.2</version>
     <packaging>jar</packaging>
 
     <name>FileHash</name>
     <description>A small Swing application for checking file hashes.</description>
     <url>https://github.com/Mastertomspirit/FileHash</url>
+	<inceptionYear>2022</inceptionYear>
 
     <licenses>
         <license>
@@ -22,33 +23,33 @@
     </licenses>
 
     <properties>
+    	<project.build.finalName>filehash</project.build.finalName>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>25</maven.compiler.release>
-        <junit.version>5.11.4</junit.version>
-        <maven.compiler.plugin.version>3.14.1</maven.compiler.plugin.version>
-        <maven.surefire.plugin.version>3.5.2</maven.surefire.plugin.version>
-        <maven.dependency.plugin.version>3.8.1</maven.dependency.plugin.version>
-        <maven.gpg.plugin.version>3.2.8</maven.gpg.plugin.version>
-        <maven.antrun.plugin.version>3.1.0</maven.antrun.plugin.version>
-        <maven.jar.plugin.version>3.4.2</maven.jar.plugin.version>
-        <native.maven.plugin.version>1.1.18</native.maven.plugin.version>
-        <git.commit.id.plugin.version>9.2.0</git.commit.id.plugin.version>
-        <license.maven.plugin.version>2.5.0</license.maven.plugin.version>
         <gpg.skip>true</gpg.skip>
         <skipTests>false</skipTests>
         <skipITs>false</skipITs>
         <gpg.fingerprint>not-provided</gpg.fingerprint>
-    </properties>
+        
+        <app.owner>The Spirit</app.owner>
+		<app.developer.id>mastertomspirit</app.developer.id>
+		<app.developer.email>thespirit@spiritscorp.network</app.developer.email>
+        
+        <pl_maven.compiler.plugin.version>3.16.0</pl_maven.compiler.plugin.version>
+        <pl_maven.surefire.plugin.version>3.6.1</pl_maven.surefire.plugin.version>
+        <pl_maven.dependency.plugin.version>3.11.0</pl_maven.dependency.plugin.version>
+        <pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
+        <pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
+        <pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
+        <pl_native.maven.plugin.version>1.1.18</pl_native.maven.plugin.version>
+        <pl_git.commit.id.plugin.version>10.0.1</pl_git.commit.id.plugin.version>
+        <pl_license.maven.plugin.version>5.1.2</pl_license.maven.plugin.version>
+        <pl_exec.maven.plugin.version>3.8.0</pl_exec.maven.plugin.version>
 
-    <dependencies>
-        <dependency>
-            <groupId>org.junit.jupiter</groupId>
-            <artifactId>junit-jupiter</artifactId>
-            <version>${junit.version}</version>
-            <scope>test</scope>
-        </dependency>
-    </dependencies>
+		<dep_surefire_tree>2.2.0</dep_surefire_tree>
+        <dep_junit.version>5.11.4</dep_junit.version>
+    </properties>
 
     <build>
         <sourceDirectory>${project.basedir}/src</sourceDirectory>
@@ -66,7 +67,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven.compiler.plugin.version}</version>
+                <version>${pl_maven.compiler.plugin.version}</version>
                 <configuration>
                     <release>${maven.compiler.release}</release>
                 </configuration>
@@ -75,8 +76,18 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
-                <version>${maven.surefire.plugin.version}</version>
+                <version>${pl_maven.surefire.plugin.version}</version>
+                <dependencies>
+					<dependency>
+						<groupId>me.fabriciorby</groupId>
+						<artifactId>maven-surefire-junit5-tree-reporter</artifactId>
+						<version>${dep_surefire_tree}</version>
+					</dependency>
+				</dependencies>
                 <configuration>
+					<argLine> -XX:+EnableDynamicAgentLoading -Xshare:off --enable-native-access=javafx.graphics </argLine>
+					<useModulePath>true</useModulePath>
+					<reportFormat>plain</reportFormat>
                     <skipTests>${skipTests}</skipTests>
                     <reportsDirectory>${project.build.directory}/surefire-reports</reportsDirectory>
                 </configuration>
@@ -85,9 +96,22 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-failsafe-plugin</artifactId>
-                <version>${maven.surefire.plugin.version}</version>
+                <version>${pl_maven.surefire.plugin.version}</version>
+				<dependencies>
+					<dependency>
+						<groupId>me.fabriciorby</groupId>
+						<artifactId>maven-surefire-junit5-tree-reporter</artifactId>
+						<version>${dep_surefire_tree}</version>
+					</dependency>
+				</dependencies>
                 <configuration>
                     <skipITs>${skipITs}</skipITs>
+					<systemPropertyVariables>
+						<surefire.dump>false</surefire.dump>
+					</systemPropertyVariables>
+					<argLine> -XX:+EnableDynamicAgentLoading -Xshare:off --enable-native-access=javafx.graphics </argLine>
+					<useModulePath>true</useModulePath>
+					<reportFormat>plain</reportFormat>
                     <reportsDirectory>${project.build.directory}/failsafe-reports</reportsDirectory>
                 </configuration>
                 <executions>
@@ -103,7 +127,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
-                <version>${maven.dependency.plugin.version}</version>
+                <version>${pl_maven.dependency.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>surefire-dependency-tree</id>
@@ -133,7 +157,7 @@
             <plugin>
                 <groupId>io.github.git-commit-id</groupId>
                 <artifactId>git-commit-id-maven-plugin</artifactId>
-                <version>${git.commit.id.plugin.version}</version>
+                <version>${pl_git.commit.id.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>git-metadata</id>
@@ -153,28 +177,49 @@
             </plugin>
 
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
+                <groupId>com.mycila</groupId>
                 <artifactId>license-maven-plugin</artifactId>
-                <version>${license.maven.plugin.version}</version>
-                <executions>
-                    <execution>
-                        <id>third-party-licenses</id>
-                        <phase>generate-resources</phase>
-                        <goals>
-                            <goal>add-third-party</goal>
-                        </goals>
-                        <configuration>
-                            <outputDirectory>${project.build.directory}/generated-sources/license</outputDirectory>
-                            <addOutputDirectoryAsResourceDir>true</addOutputDirectoryAsResourceDir>
-                        </configuration>
-                    </execution>
-                </executions>
+                <version>${pl_license.maven.plugin.version}</version>
+				<configuration>
+					<properties>
+						<owner>${app.owner}</owner>
+						<email>${app.developer.email}</email>
+					</properties>
+					<licenseSets>
+						<licenseSet>
+							<header>license-header.txt</header>
+							<includes>
+								<include>src/main/java/**</include>
+								<include>src/test/java/**</include>
+							</includes>
+							<excludes>
+								<exclude>**/Main.java</exclude>
+								<exclude>**/package-info.java</exclude>
+								<exclude>**/module-info.java</exclude>
+								<exclude>src/main/resources/**</exclude>
+								<exclude>src/test/resources/**</exclude>
+							</excludes>
+						</licenseSet>
+					</licenseSets>
+					<mapping>
+						<java>JAVAPKG_STYLE</java>
+					</mapping>
+				</configuration>
+				<executions>
+					<execution>
+						<id>update-license</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
+					</execution>
+				</executions>
             </plugin>
 
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-antrun-plugin</artifactId>
-                <version>${maven.antrun.plugin.version}</version>
+                <version>${pl_maven.antrun.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>write-build-metadata</id>
@@ -199,18 +244,24 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>
-                <version>${maven.jar.plugin.version}</version>
+                <version>${pl_maven.jar.plugin.version}</version>
                 <configuration>
                     <archive>
                         <manifest>
                             <mainClass>de.spiritscorp.FileHash.Main</mainClass>
                             <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+                            <addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+							<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
                         </manifest>
                         <manifestEntries>
                             <Built-Commit>${git.commit.id.full}</Built-Commit>
                             <Built-Branch>${git.branch}</Built-Branch>
                             <Built-Java-Release>${maven.compiler.release}</Built-Java-Release>
-                            <GPG-Key-Fingerprint>${gpg.fingerprint}</GPG-Key-Fingerprint>
+							<Built-By>${user.name}</Built-By>
+							<Project-Name>${project.name}</Project-Name>
+							<X-Compile-Source-JDK>${maven.compiler.source}</X-Compile-Source-JDK>
+							<X-Compile-Target-JDK>${maven.compiler.target}</X-Compile-Target-JDK>
+	                       <GPG-Key-Fingerprint>${gpg.fingerprint}</GPG-Key-Fingerprint>
                         </manifestEntries>
                     </archive>
                 </configuration>
@@ -219,7 +270,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-gpg-plugin</artifactId>
-                <version>${maven.gpg.plugin.version}</version>
+                <version>${pl_maven.gpg.plugin.version}</version>
                 <executions>
                     <execution>
                         <id>sign-artifacts</id>
@@ -230,60 +281,52 @@
                     </execution>
                 </executions>
                 <configuration>
-                    <skip>${gpg.skip}</skip>
+                    <gpgArguments>
+						<arg>--batch</arg>
+						<arg>--pinentry-mode</arg>
+						<arg>loopback</arg>
+					</gpgArguments>
+					<keyname>${gpg.key}</keyname>
+					<passphraseEnvName>GPG_PASSPHRASE</passphraseEnvName>
+					<skip>${gpg.skip}</skip>
                     <bestPractices>true</bestPractices>
                 </configuration>
             </plugin>
         </plugins>
     </build>
 
+    <dependencies>
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>${dep_junit.version}</version>
+            <scope>test</scope>
+        </dependency>
+    </dependencies>
+
     <profiles>
-        <profile>
-            <id>native</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.graalvm.buildtools</groupId>
-                        <artifactId>native-maven-plugin</artifactId>
-                        <version>${native.maven.plugin.version}</version>
-                        <extensions>true</extensions>
-                        <configuration>
-                            <imageName>filehash</imageName>
-                            <mainClass>de.spiritscorp.FileHash.Main</mainClass>
-                            <buildArgs>
-                                <buildArg>-O2</buildArg>
-                            </buildArgs>
-                        </configuration>
-                        <executions>
-                            <execution>
-                                <id>build-native</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>compile-no-fork</goal>
-                                </goals>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <profile>
-            <id>native-enterprise</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.graalvm.buildtools</groupId>
-                        <artifactId>native-maven-plugin</artifactId>
-                        <version>${native.maven.plugin.version}</version>
-                        <configuration>
-                            <buildArgs combine.children="append">
-                                <buildArg>--enable-sbom=embed,export,cyclonedx</buildArg>
-                                <buildArg>--emit build-report</buildArg>
-                            </buildArgs>
-                        </configuration>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
+    	<profile>
+	        <id>os-windows</id>
+	        <activation>
+	            <os>
+	                <family>windows</family>
+	            </os>
+	        </activation>
+	        <properties>
+	            <graalvm.java.executable>${env.GRAALVM_HOME}\bin\java.exe</graalvm.java.executable>
+	        </properties>
+	    </profile>
+	
+	    <profile>
+	        <id>os-linux</id>
+	        <activation>
+	            <os>
+	                <family>unix</family>
+	            </os>
+	        </activation>
+	        <properties>
+	            <graalvm.java.executable>${env.GRAALVM_HOME}/bin/java</graalvm.java.executable>
+	        </properties>
+	    </profile>
     </profiles>
 </project>

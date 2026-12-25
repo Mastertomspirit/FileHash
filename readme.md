@@ -16,10 +16,10 @@ A small Swing application for checking the hash of a file against a reference va
 mvn clean verify
 ```
 
-The JAR is written to `target/filehash-1.2.0-SNAPSHOT.jar` and can be started with:
+The JAR is written to `target/filehash-1.2.0.jar` and can be started with:
 
 ```bash
-java -jar target/filehash-1.2.0-SNAPSHOT.jar
+java -jar target/filehash-1.2.0.jar
 ```
 
 ## Native build
