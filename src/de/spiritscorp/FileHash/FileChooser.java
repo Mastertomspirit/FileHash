@@ -12,8 +12,7 @@
 		GNU General Public License for more details.
 		
 		You should have received a copy of the GNU General Public License
-		along with this program; if not, write to the Free Software Foundation,
-		Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
+		along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
 package de.spiritscorp.FileHash;
@@ -30,11 +29,13 @@ class FileChooser extends JFileChooser {
 
 	private static final long serialVersionUID = -4898558758203521262L;
 	private final int width = 1000, height = 500;
+	private boolean approved;
 
-	FileChooser(Path currentPath) {	
-		if(currentPath != null && Files.exists(currentPath)) {
+	FileChooser(Path currentPath) {
+		super(new RecentFileSystemView());
+		if (currentPath != null && Files.exists(currentPath)) {
 			setCurrentDirectory(currentPath.toFile());
-		}else {
+		} else {
 			setCurrentDirectory(new File(System.getProperty("user.home")));
 		}
 		setLocale(Locale.getDefault());
@@ -43,7 +44,29 @@ class FileChooser extends JFileChooser {
 		setFileSelectionMode(JFileChooser.FILES_AND_DIRECTORIES);
 		setMultiSelectionEnabled(false);
 		setAcceptAllFileFilterUsed(true);
-			
-		showDialog(FileChooser.this, "Auswählen");
+		selectMostRecentFile();
+		approved = showDialog(FileChooser.this, "Auswählen") == JFileChooser.APPROVE_OPTION;
+	}
+
+	private void selectMostRecentFile() {
+		File directory = getCurrentDirectory();
+		if (directory == null) {
+			return;
+		}
+		File[] files = getFileSystemView().getFiles(directory, isFileHidingEnabled());
+		if (files == null) {
+			return;
+		}
+		for (File file : files) {
+			if (!file.isDirectory()) {
+				setSelectedFile(file);
+				ensureFileIsVisible(file);
+				return;
+			}
+		}
+	}
+
+	boolean isApproved() {
+		return approved;
 	}
 }
