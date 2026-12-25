@@ -39,10 +39,10 @@ class Model {
 		long start = System.nanoTime();
 		try(InputStream is = Files.newInputStream(destPath)){
 			messageDigest = MessageDigest.getInstance(algorithm);
-			byte[] input;
-			while(is.available() != 0) {
-				input = is.readNBytes(51200);
-				messageDigest.update(input);
+			byte[] input = new byte[51200];
+			int bytesRead;
+			while ((bytesRead = is.read(input)) != -1) {
+				messageDigest.update(input, 0, bytesRead);
 			}
 			byte[] digest = messageDigest.digest();
 			System.out.println(getEndTimeFormatted(System.nanoTime() - start));
