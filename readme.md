@@ -4,11 +4,9 @@ A small Swing application for checking the hash of a file against a reference va
 
 ## Requirements
 
-- Java 25 for JVM builds.
-- GraalVM for JDK 25 with Native Image for native executables.
+- JDK 25 with `jlink` and `jpackage` for JVM and application-image builds.
 - Maven 3.9 or newer.
 - Git for build metadata.
-- Native Image also needs the platform toolchain: Visual Studio/MSVC on Windows and the usual Native Image prerequisites on Linux.
 
 ## JVM build
 
@@ -16,31 +14,29 @@ A small Swing application for checking the hash of a file against a reference va
 mvn clean verify
 ```
 
-The JAR is written to `target/filehash-1.2.0.jar` and can be started with:
+The modular JAR is written to `target/filehash.jar`. It can be started on the class path with:
 
 ```bash
-java -jar target/filehash-1.2.0.jar
+java -jar target/filehash.jar
 ```
 
-## Native build
+Or as a module with:
 
 ```bash
-mvn -Pnative clean verify
+java --module-path target/filehash.jar --module de.spiritscorp.filehash/de.spiritscorp.FileHash.Main
 ```
 
-The native executable is written to `target/filehash` on Linux or `target/filehash.exe` on Windows. Native Image is platform-specific; build separately on Windows and Linux.
-
-The native build includes the application resources, disables the JVM fallback, and uses optimization level 2. Reachability metadata for resources is stored in `src/META-INF/native-image/reachability-metadata.json`.
-
-With Oracle GraalVM for JDK 25, the optional enterprise profile additionally emits a build report and generates an SBOM:
+## Application image with jlink and jpackage
 
 ```bash
-mvn -Pnative,native-enterprise clean verify
+mvn -Pjpackage clean verify
 ```
 
-These two options are not available in GraalVM Community Edition and are therefore not part of the default build.
+The `module-info.java` descriptor declares the `de.spiritscorp.filehash` module and its `java.desktop` dependency. The packaging profile calls `jpackage` with the modular JAR; `jpackage` invokes `jlink` to create the runtime and writes the application image to `target/jpackage`.
 
-Native Image does not create a Windows Authenticode signature or Windows file-details metadata. FileHash instead writes public build metadata to `target/filehash-build.properties` and to the JAR manifest. The sidecar contains the version, commit, branch, Java release, build time, and optionally the GPG key fingerprint. No private key is written.
+The Windows profile uses `src/resources/jpackage_icon.ico`; the Linux profile uses `src/resources/jpackage_icon.png`. `filehash-build.properties` and `LICENSE` are copied into the application payload through the JPackage input directory.
+
+The sidecar also remains available at `target/filehash-build.properties`. It contains the version, commit, branch, Java release, build time, and optionally the GPG key fingerprint. No private key is written.
 
 ## Tests and reports
 
@@ -48,23 +44,23 @@ Native Image does not create a Windows Authenticode signature or Windows file-de
 - Failsafe integration tests: `mvn verify`
 - Unit-test dependency tree: `target/surefire-dependency-tree.txt`
 - Integration-test dependency tree: `target/failsafe-dependency-tree.txt`
-- Third-party license report: `target/generated-sources/license/THIRD-PARTY.txt`
+- License-header validation runs during the `validate` phase.
 
-The CI workflow currently builds Windows and Linux native images with tests and signing disabled. Its standalone test steps are commented out until the test suites are ready.
+The CI workflow builds Windows and Linux application images with tests and signing disabled. Its standalone test steps are commented out until the test suites are ready.
 
 ## Skipping steps
 
 ```bash
-mvn -Pnative -DskipTests=true -DskipITs=true -Dgpg.skip=true package
+mvn -Pjpackage -DskipTests=true -DskipITs=true -Dgpg.skip=true package
 ```
 
 - `-DskipTests=true` skips Surefire unit tests.
 - `-DskipITs=true` skips Failsafe integration tests.
 - `-Dgpg.skip=true` skips GPG signing; signing is disabled by default.
-- `-Dlicense.skipAddThirdParty=true` skips the third-party license report.
+- `-Dlicense.skip=true` skips license-header validation.
 - `-Dmaven.test.skip=true` also skips test compilation.
 
-To enable signing locally, use `-Dgpg.skip=false` and provide the key through the local GPG agent or the `MAVEN_GPG_PASSPHRASE` environment variable. For CI, use GitHub Secrets rather than committing key material. The sidecar fingerprint can be supplied with `-Dgpg.fingerprint=<fingerprint>`.
+To enable signing locally, use `-Dgpg.skip=false -Dgpg.key=<key-id>` and provide the passphrase through the `GPG_PASSPHRASE` environment variable or the local GPG agent. For CI, use GitHub Secrets rather than committing key material. The sidecar fingerprint can be supplied with `-Dgpg.fingerprint=<fingerprint>`.
 
 ## License
 

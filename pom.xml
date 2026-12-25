@@ -23,7 +23,6 @@
     </licenses>
 
     <properties>
-    	<project.build.finalName>filehash</project.build.finalName>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
         <maven.compiler.release>25</maven.compiler.release>
@@ -42,7 +41,10 @@
         <pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
         <pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
         <pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
-        <pl_native.maven.plugin.version>1.1.18</pl_native.maven.plugin.version>
+        <module.name>de.spiritscorp.filehash</module.name>
+        <main.class>de.spiritscorp.FileHash.Main</main.class>
+        <jpackage.executable>${java.home}/bin/jpackage</jpackage.executable>
+        <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.png</jpackage.icon>
         <pl_git.commit.id.plugin.version>10.0.1</pl_git.commit.id.plugin.version>
         <pl_license.maven.plugin.version>5.1.2</pl_license.maven.plugin.version>
         <pl_exec.maven.plugin.version>3.8.0</pl_exec.maven.plugin.version>
@@ -52,6 +54,7 @@
     </properties>
 
     <build>
+        <finalName>filehash</finalName>
         <sourceDirectory>${project.basedir}/src</sourceDirectory>
         <testSourceDirectory>${project.basedir}/test</testSourceDirectory>
         <resources>
@@ -85,7 +88,7 @@
 					</dependency>
 				</dependencies>
                 <configuration>
-					<argLine> -XX:+EnableDynamicAgentLoading -Xshare:off --enable-native-access=javafx.graphics </argLine>
+					<argLine>-XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
 					<useModulePath>true</useModulePath>
 					<reportFormat>plain</reportFormat>
                     <skipTests>${skipTests}</skipTests>
@@ -109,7 +112,7 @@
 					<systemPropertyVariables>
 						<surefire.dump>false</surefire.dump>
 					</systemPropertyVariables>
-					<argLine> -XX:+EnableDynamicAgentLoading -Xshare:off --enable-native-access=javafx.graphics </argLine>
+					<argLine>-XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
 					<useModulePath>true</useModulePath>
 					<reportFormat>plain</reportFormat>
                     <reportsDirectory>${project.build.directory}/failsafe-reports</reportsDirectory>
@@ -229,12 +232,17 @@
                         </goals>
                         <configuration>
                             <target>
+                                <delete dir="${project.build.directory}/jpackage"/>
+                                <delete dir="${project.build.directory}/jpackage-input"/>
+                                <mkdir dir="${project.build.directory}/jpackage-input"/>
                                 <echo file="${project.build.directory}/filehash-build.properties" message="filehash.version=${project.version}${line.separator}" append="false"/>
                                 <echo file="${project.build.directory}/filehash-build.properties" message="filehash.commit=${git.commit.id.full}${line.separator}" append="true"/>
                                 <echo file="${project.build.directory}/filehash-build.properties" message="filehash.branch=${git.branch}${line.separator}" append="true"/>
                                 <echo file="${project.build.directory}/filehash-build.properties" message="filehash.java.release=${maven.compiler.release}${line.separator}" append="true"/>
                                 <echo file="${project.build.directory}/filehash-build.properties" message="filehash.build.time=${maven.build.timestamp}${line.separator}" append="true"/>
                                 <echo file="${project.build.directory}/filehash-build.properties" message="filehash.gpg.fingerprint=${gpg.fingerprint}${line.separator}" append="true"/>
+                                <copy file="${project.build.directory}/filehash-build.properties" todir="${project.build.directory}/jpackage-input"/>
+                                <copy file="${project.basedir}/LICENSE" todir="${project.build.directory}/jpackage-input"/>
                             </target>
                         </configuration>
                     </execution>
@@ -259,8 +267,8 @@
                             <Built-Java-Release>${maven.compiler.release}</Built-Java-Release>
 							<Built-By>${user.name}</Built-By>
 							<Project-Name>${project.name}</Project-Name>
-							<X-Compile-Source-JDK>${maven.compiler.source}</X-Compile-Source-JDK>
-							<X-Compile-Target-JDK>${maven.compiler.target}</X-Compile-Target-JDK>
+							<X-Compile-Source-JDK>${maven.compiler.release}</X-Compile-Source-JDK>
+							<X-Compile-Target-JDK>${maven.compiler.release}</X-Compile-Target-JDK>
 	                       <GPG-Key-Fingerprint>${gpg.fingerprint}</GPG-Key-Fingerprint>
                         </manifestEntries>
                     </archive>
@@ -305,28 +313,73 @@
     </dependencies>
 
     <profiles>
-    	<profile>
-	        <id>os-windows</id>
-	        <activation>
-	            <os>
-	                <family>windows</family>
-	            </os>
-	        </activation>
-	        <properties>
-	            <graalvm.java.executable>${env.GRAALVM_HOME}\bin\java.exe</graalvm.java.executable>
-	        </properties>
-	    </profile>
-	
-	    <profile>
-	        <id>os-linux</id>
-	        <activation>
-	            <os>
-	                <family>unix</family>
-	            </os>
-	        </activation>
-	        <properties>
-	            <graalvm.java.executable>${env.GRAALVM_HOME}/bin/java</graalvm.java.executable>
-	        </properties>
-	    </profile>
+        <profile>
+            <id>os-windows</id>
+            <activation>
+                <os>
+                    <family>windows</family>
+                </os>
+            </activation>
+            <properties>
+                <jpackage.executable>${java.home}/bin/jpackage.exe</jpackage.executable>
+                <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.ico</jpackage.icon>
+            </properties>
+        </profile>
+        <profile>
+            <id>os-linux</id>
+            <activation>
+                <os>
+                    <family>unix</family>
+                </os>
+            </activation>
+            <properties>
+                <jpackage.executable>${java.home}/bin/jpackage</jpackage.executable>
+                <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.png</jpackage.icon>
+            </properties>
+        </profile>
+        <profile>
+            <id>jpackage</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.codehaus.mojo</groupId>
+                        <artifactId>exec-maven-plugin</artifactId>
+                        <version>${pl_exec.maven.plugin.version}</version>
+                        <executions>
+                            <execution>
+                                <id>jpackage-image</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>exec</goal>
+                                </goals>
+                                <configuration>
+                                    <executable>${jpackage.executable}</executable>
+                                    <arguments>
+                                        <argument>--type</argument>
+                                        <argument>app-image</argument>
+                                        <argument>--name</argument>
+                                        <argument>FileHash</argument>
+                                        <argument>--module-path</argument>
+                                        <argument>${project.build.directory}/${project.build.finalName}.jar</argument>
+                                        <argument>--module</argument>
+                                        <argument>${module.name}/${main.class}</argument>
+                                        <argument>--input</argument>
+                                        <argument>${project.build.directory}/jpackage-input</argument>
+                                        <argument>--dest</argument>
+                                        <argument>${project.build.directory}/jpackage</argument>
+                                        <argument>--icon</argument>
+                                        <argument>${jpackage.icon}</argument>
+                                        <argument>--app-version</argument>
+                                        <argument>${project.version}</argument>
+                                        <argument>--vendor</argument>
+                                        <argument>${app.owner}</argument>
+                                    </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
     </profiles>
 </project>
