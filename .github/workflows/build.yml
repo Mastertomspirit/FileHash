@@ -1,0 +1,56 @@
+name: Build
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  native:
+    name: ${{ matrix.os }} / Java 25 / Native Image
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up GraalVM JDK 25
+        uses: graalvm/setup-graalvm@v1
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          java-version: '25'
+          components: 'native-image'
+
+      - name: Build native image and reports
+        run: mvn -B -Pnative -Dgpg.skip=true -DskipTests=true -DskipITs=true verify
+
+      # Enable these steps when the test suites are ready.
+      # - name: Run unit tests
+      #   run: mvn -B test -Dgpg.skip=true
+      # - name: Run integration tests
+      #   run: mvn -B verify -DskipNativeBuild=true -Dgpg.skip=true
+
+      - name: Upload build outputs
+        uses: actions/upload-artifact@v4
+        with:
+          name: filehash-${{ runner.os }}
+          if-no-files-found: warn
+          path: |
+            target/filehash
+            target/filehash.exe
+            target/filehash-*.jar
+            target/filehash-build.properties
+            target/git.properties
+            target/generated-sources/license/THIRD-PARTY.txt
+            target/*dependency-tree.txt
+            target/**/build-report*
