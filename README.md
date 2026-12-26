@@ -23,7 +23,7 @@ java -jar target/filehash.jar
 Or as a module with:
 
 ```bash
-java --module-path target/filehash.jar --module de.spiritscorp.filehash/de.spiritscorp.FileHash.Main
+java --module-path target/filehash.jar --module de.spiritscorp.FileHash/de.spiritscorp.FileHash.Main
 ```
 
 ## Application image with jlink and jpackage
@@ -32,7 +32,7 @@ java --module-path target/filehash.jar --module de.spiritscorp.filehash/de.spiri
 mvn -Pjpackage clean verify
 ```
 
-The `module-info.java` descriptor declares the `de.spiritscorp.filehash` module and its `java.desktop` dependency. The packaging profile calls `jpackage` with the modular JAR; `jpackage` invokes `jlink` to create the runtime and writes the application image to `target/jpackage`.
+The `module-info.java` descriptor declares the `de.spiritscorp.FileHash` module and its `java.desktop` dependency. The packaging profile first runs `jlink` to create `target/customjre` with the application module and launcher, then runs `jpackage` with that runtime image and writes the application image to `target/jpackage`.
 
 The Windows profile uses `src/resources/jpackage_icon.ico`; the Linux profile uses `src/resources/jpackage_icon.png`. `filehash-build.properties` and `LICENSE` are copied into the application payload through the JPackage input directory.
 
