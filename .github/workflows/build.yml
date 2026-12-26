@@ -45,7 +45,7 @@ jobs:
       #   run: mvn -B verify -Dgpg.skip=true -DskipTests=true
 
       - name: Upload build outputs
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: filehash-${{ runner.os }}
           if-no-files-found: warn
