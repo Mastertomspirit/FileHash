@@ -15,7 +15,27 @@
 		along with this program; if not, write to the Free Software Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
-package de.spiritscorp.FileHash;
+package de.spiritscorp.filehash;
+
+/*-
+ * 		File Hash
+ *
+ * 		Copyright ©   2022    The Spirit
+ * 		@email                        thespirit@spiritscorp.network
+ *
+ * 		This program is free software; you can redistribute it and/or modify
+ * 		it under the terms of the GNU General Public License as published by
+ * 		the Free Software Foundation; either version 3 of the License, or
+ * 		(at your option) any later version.
+ *
+ * 		This program is distributed in the hope that it will be useful,
+ * 		but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * 		MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * 		See the GNU General Public License for more details.
+ *
+ * 		You should have received a copy of the GNU General Public License
+ * 		along with this program. If not, see <http://www.gnu.org/licenses/>.
+ */
 
 import java.awt.BorderLayout;
 import java.awt.Color;
@@ -65,9 +85,9 @@ class Gui extends JFrame {
 	private final Color mutedColor = new Color(170, 185, 210);
 	private final Color accentColor = new Color(96, 165, 250);
 	private final Color panelColor = new Color(15, 23, 42, 225);
-	private final ImageIcon checkOk = icon("/resources/ok_accept_128.png");
-	private final ImageIcon checkNonOk = icon("/resources/exit_close_error_128.png");
-	private final ImageIcon waiting = icon("/resources/my_computer_icon-128.png");
+	private final ImageIcon checkOk = icon("/ok_accept_128.png");
+	private final ImageIcon checkNonOk = icon("/exit_close_error_128.png");
+	private final ImageIcon waiting = icon("/my_computer_icon-128.png");
 
 	private JButton startHashingButton;
 	private JButton fileChooseButton;
@@ -100,7 +120,7 @@ class Gui extends JFrame {
 		setResizable(true);
 		setLocale(Locale.getDefault());
 		setLocationRelativeTo(null);
-		setIconImage(icon("/resources/filehash_icon_128.png").getImage());
+		setIconImage(icon("/filehash_icon_128.png").getImage());
 
 		Background background = new Background();
 		background.setBorder(new EmptyBorder(12, 12, 12, 12));
