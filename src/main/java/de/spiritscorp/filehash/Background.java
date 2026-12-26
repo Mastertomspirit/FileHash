@@ -24,6 +24,7 @@ import java.awt.Graphics;
 import java.awt.Image;
 import java.util.Random;
 
+import javax.swing.ImageIcon;
 import javax.swing.JPanel;
 
 class Background extends JPanel {
@@ -43,7 +44,7 @@ class Background extends JPanel {
 	private final int rand = new Random().nextInt( images.length );
 
 	Background() {
-		icon = getToolkit().getImage( getClass().getResource( images[rand] ) );
+		icon = new ImageIcon( getClass().getResource( images[rand] ) ).getImage();
 		setLayout( null );
 		setBackground( null );
 		setDoubleBuffered( true );
@@ -53,6 +54,5 @@ class Background extends JPanel {
 	public void paintComponent( final Graphics g ) {
 		super.paintComponent( g );
 		g.drawImage( icon, 0, 0, Gui.WIDTH, Gui.HEIGHT, null );
-		repaint();
 	}
 }

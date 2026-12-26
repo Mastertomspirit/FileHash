@@ -22,8 +22,12 @@ package de.spiritscorp.filehash;
 
 import java.awt.Color;
 import java.awt.Component;
+import java.awt.Cursor;
 import java.awt.Dimension;
 import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.Toolkit;
 import java.util.Locale;
 
@@ -41,7 +45,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import javax.swing.border.BevelBorder;
+import javax.swing.border.LineBorder;
 
 class Gui extends JFrame {
 
@@ -57,8 +61,11 @@ class Gui extends JFrame {
 	private final ImageIcon checkNonOk = new ImageIcon( getClass().getClassLoader().getResource( "exit_close_error_128.png" ) );
 	private final ImageIcon waiting = new ImageIcon( getClass().getClassLoader().getResource( "my_computer_icon-128.png" ) );
 	private final Font font = new Font( "Comic Sans MS", 1, 13 );
-	private final Color fgColor = Color.white;
-	private final Color okColor = Color.green;
+	private final Color fgColor = new Color( 235, 241, 255 );
+	private final Color mutedColor = new Color( 170, 185, 210 );
+	private final Color accentColor = new Color( 96, 165, 250 );
+	private final Color panelColor = new Color( 15, 23, 42, 245 );
+	private final Color okColor = new Color( 134, 239, 172 );
 
 	public static final int WIDTH = 1100;
 	public static final int HEIGHT = 640;
@@ -94,7 +101,7 @@ class Gui extends JFrame {
 		fileChooseLabel = new JLabel( "Downloads:" );
 		fileChooseLabel.setBounds( 333, 161, 433, 35 );
 		fileChooseLabel.setFont( font );
-		fileChooseLabel.setForeground( fgColor );
+		fileChooseLabel.setForeground( mutedColor );
 		getContentPane().add( fileChooseLabel );
 
 		algoInfoLabel = new JLabel( "Hash Algorithmus auswählen" );
@@ -110,33 +117,33 @@ class Gui extends JFrame {
 		getContentPane().add( shaInfoLabel );
 
 		paste = new JMenuItem( "einfügen" );
-		paste.setBackground( Color.BLACK );
-		paste.setForeground( Color.GREEN );
+		paste.setBackground( panelColor );
+		paste.setForeground( fgColor );
 		paste.setFont( font );
 		paste.setPreferredSize( new Dimension( 125, 25 ) );
 		paste.addActionListener( controller );
 
 		delete = new JMenuItem( "löschen" );
-		delete.setBackground( Color.BLACK );
-		delete.setForeground( Color.GREEN );
+		delete.setBackground( panelColor );
+		delete.setForeground( fgColor );
 		delete.setFont( font );
 		delete.setPreferredSize( new Dimension( 125, 25 ) );
 		delete.addActionListener( controller );
 
 		popup = new JPopupMenu();
 		popup.setLightWeightPopupEnabled( true );
-		popup.setBorder( new BevelBorder( 10, Color.BLACK, Color.RED ) );
-		popup.setBackground( Color.RED );
-		popup.setForeground( Color.BLACK );
+		popup.setBorder( new LineBorder( accentColor, 1, true ) );
+		popup.setBackground( panelColor );
+		popup.setForeground( fgColor );
 		popup.add( paste );
 		popup.add( new JSeparator() );
 		popup.add( delete );
 
 		hashInputField = new JTextField();
-		hashInputField.setBorder( new BevelBorder( BevelBorder.RAISED, Color.red, fgColor ) );
+		hashInputField.setBorder( new LineBorder( accentColor, 1, true ) );
 		hashInputField.setBounds( 307, 277, 767, 28 );
-		hashInputField.setBackground( Color.black );
-		hashInputField.setForeground( Color.green );
+		hashInputField.setBackground( panelColor );
+		hashInputField.setForeground( fgColor );
 		hashInputField.setFont( font );
 		hashInputField.setEditable( true );
 		hashInputField.addMouseListener( controller );
@@ -167,13 +174,13 @@ class Gui extends JFrame {
 		copiedLabel.setForeground( okColor );
 		getContentPane().add( copiedLabel );
 
-		startHashingButton = new JButton( "Prüfsumme berechnen" );
+		startHashingButton = new RoundedButton( "Prüfsumme berechnen", accentColor );
 		startHashingButton.setBounds( 888, 506, 186, 35 );
 		startHashingButton.addActionListener( controller );
 		startHashingButton.setFont( font );
 		getContentPane().add( startHashingButton );
 
-		fileChooseButton = new JButton( "Datei auswählen" );
+		fileChooseButton = new RoundedButton( "Datei auswählen", accentColor );
 		fileChooseButton.setBounds( 888, 161, 186, 35 );
 		fileChooseButton.addActionListener( controller );
 		fileChooseButton.setFont( font );
@@ -183,6 +190,9 @@ class Gui extends JFrame {
 		algoBox.setModel( new DefaultComboBoxModel<>( Algorithm.values() ) );
 		algoBox.setBounds( 888, 215, 186, 28 );
 		algoBox.setFont( font );
+		algoBox.setBackground( panelColor );
+		algoBox.setForeground( fgColor );
+		algoBox.setBorder( new LineBorder( accentColor, 1, true ) );
 		algoBox.setSelectedItem( Algorithm.SHA256 );
 		algoBox.addMouseListener( controller );
 		getContentPane().add( algoBox );
@@ -190,7 +200,7 @@ class Gui extends JFrame {
 		versionInfoLabel = new JLabel( "V 1.1.0 FileHash    @TomSpirit" );
 		versionInfoLabel.setFont( font.deriveFont( 10f ) );
 		versionInfoLabel.setBackground( null );
-		versionInfoLabel.setForeground( Color.gray );
+		versionInfoLabel.setForeground( mutedColor );
 		versionInfoLabel.setBounds( 10, 500, 200, 35 );
 		getContentPane().add( versionInfoLabel );
 
@@ -243,4 +253,34 @@ class Gui extends JFrame {
 	JMenuItem getPaste() { return paste; }
 
 	JMenuItem getDelete() { return delete; }
+
+	private static final class RoundedButton extends JButton {
+
+		private static final long serialVersionUID = 1L;
+		private final Color color;
+
+		private RoundedButton( final String text, final Color color ) {
+			super( text );
+			this.color = color;
+			setContentAreaFilled( false );
+			setBorderPainted( false );
+			setFocusPainted( false );
+			setOpaque( false );
+			setForeground( Color.WHITE );
+			setCursor( Cursor.getPredefinedCursor( Cursor.HAND_CURSOR ) );
+		}
+
+		@Override
+		protected void paintComponent( final Graphics g ) {
+			final Graphics2D g2 = (Graphics2D) g.create();
+			try {
+				g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
+				g2.setColor( getModel().isPressed() ? color.darker() : getModel().isRollover() ? color.brighter() : color );
+				g2.fillRoundRect( 0, 0, getWidth() - 1, getHeight() - 1, 18, 18 );
+				super.paintComponent( g2 );
+			}finally {
+				g2.dispose();
+			}
+		}
+	}
 }
