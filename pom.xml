@@ -48,7 +48,7 @@
 		<pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
 		<pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
 		<pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
-		<pl_git.commit.id.plugin.version>10.0.1</pl_git.commit.id.plugin.version>
+		<pl_git.commit.id.plugin.version>10.1.1</pl_git.commit.id.plugin.version>
 		<pl_license.maven.plugin.version>5.1.2</pl_license.maven.plugin.version>
 		<pl_exec.maven.plugin.version>3.8.0</pl_exec.maven.plugin.version>
 
