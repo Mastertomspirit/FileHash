@@ -43,7 +43,7 @@
 
 		<pl_clean.version>3.5.0</pl_clean.version>
 		<pl_maven.compiler.plugin.version>3.16.0</pl_maven.compiler.plugin.version>
-		<pl_maven.surefire.plugin.version>3.6.1</pl_maven.surefire.plugin.version>
+		<pl_maven.surefire.plugin.version>3.7.0</pl_maven.surefire.plugin.version>
 		<pl_maven.dependency.plugin.version>3.11.0</pl_maven.dependency.plugin.version>
 		<pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
 		<pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
@@ -52,7 +52,7 @@
 		<pl_license.maven.plugin.version>5.1.2</pl_license.maven.plugin.version>
 		<pl_exec.maven.plugin.version>3.8.0</pl_exec.maven.plugin.version>
 
-		<dep_surefire_tree>2.2.0</dep_surefire_tree>
+		<dep_surefire_tree>2.2.1</dep_surefire_tree>
 		<dep_junit.version>5.11.4</dep_junit.version>
 	</properties>
 
