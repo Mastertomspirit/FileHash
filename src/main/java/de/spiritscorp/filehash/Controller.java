@@ -55,13 +55,14 @@ class Controller implements ActionListener, MouseListener {
 		gui.getPopup().setVisible( false );
 
 		if( e.getSource() == gui.getFileChooseButton() ) {
-			try {
-				path = new FileChooser( Paths.get( System.getProperty( "user.home" ), "Downloads" ) ).getSelectedFile().toPath();
+			final FileChooser chooser = new FileChooser( Paths.get( System.getProperty( "user.home" ), "Downloads" ) );
+			if( chooser.isApproved() && chooser.getSelectedFile() != null ) {
+				path = chooser.getSelectedFile().toPath();
 				if( Files.exists( path ) )
 					gui.setFileChooseLabel( path.toString() );
 				else
 					path = null;
-			}catch( final NullPointerException ex ) {}
+			}
 		}
 
 		if( e.getSource() == gui.getStartHashingButton() ) {

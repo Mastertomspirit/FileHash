@@ -32,8 +32,10 @@ class FileChooser extends JFileChooser {
 
 	private static final long serialVersionUID = -4898558758203521262L;
 	private final int width = 1000, height = 500;
+	private boolean approved;
 
 	FileChooser( final Path currentPath ) {
+		super( new RecentFileSystemView() );
 		if( currentPath != null && Files.exists( currentPath ) ) {
 			setCurrentDirectory( currentPath.toFile() );
 		}else {
@@ -45,7 +47,27 @@ class FileChooser extends JFileChooser {
 		setFileSelectionMode( JFileChooser.FILES_AND_DIRECTORIES );
 		setMultiSelectionEnabled( false );
 		setAcceptAllFileFilterUsed( true );
+		selectMostRecentFile();
+		approved = showDialog( FileChooser.this, "Auswählen" ) == JFileChooser.APPROVE_OPTION;
+	}
 
-		showDialog( FileChooser.this, "Auswählen" );
+	private void selectMostRecentFile() {
+		final File directory = getCurrentDirectory();
+		if( directory == null )
+			return;
+		final File[] files = getFileSystemView().getFiles( directory, isFileHidingEnabled() );
+		if( files == null )
+			return;
+		for( final File file : files ) {
+			if( !file.isDirectory() ) {
+				setSelectedFile( file );
+				ensureFileIsVisible( file );
+				return;
+			}
+		}
+	}
+
+	boolean isApproved() {
+		return approved;
 	}
 }
