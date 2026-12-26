@@ -40,19 +40,30 @@ class Background extends JPanel {
 			"/wallpapertip_smoke-wallpaper-hd_64875.jpg",
 	};
 
+	private final UiTheme theme;
 	private final Image icon;
 	private final int rand = new Random().nextInt( images.length );
 
-	Background() {
+	Background( final UiTheme theme ) {
+		this.theme = theme;
 		icon = new ImageIcon( getClass().getResource( images[rand] ) ).getImage();
 		setLayout( null );
-		setBackground( null );
+		setOpaque( true );
 		setDoubleBuffered( true );
 	}
 
 	@Override
 	public void paintComponent( final Graphics g ) {
 		super.paintComponent( g );
-		g.drawImage( icon, 0, 0, Gui.WIDTH, Gui.HEIGHT, null );
+		final int width = getWidth() > 0 ? getWidth() : Gui.WIDTH;
+		final int height = getHeight() > 0 ? getHeight() : Gui.HEIGHT;
+		if( theme.isWallpaperVisible() )
+			g.drawImage( icon, 0, 0, width, height, this );
+		else {
+			g.setColor( theme.solidBackground() );
+			g.fillRect( 0, 0, width, height );
+		}
+		g.setColor( theme.overlayColor() );
+		g.fillRect( 0, 0, width, height );
 	}
 }
