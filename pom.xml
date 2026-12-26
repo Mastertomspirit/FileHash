@@ -17,7 +17,7 @@
     <licenses>
         <license>
             <name>GPL-3.0-or-later</name>
-            <url>https://www.gnu.org/licenses/gpl-3.0.html</url>
+			<url>https://raw.githubusercontent.com/spdx/license-list-data/main/text/GPL-3.0-or-later.txt</url>
             <distribution>repo</distribution>
         </license>
     </licenses>
@@ -30,21 +30,22 @@
         <skipTests>false</skipTests>
         <skipITs>false</skipITs>
         <gpg.fingerprint>not-provided</gpg.fingerprint>
-        
+
         <app.owner>The Spirit</app.owner>
 		<app.developer.id>mastertomspirit</app.developer.id>
 		<app.developer.email>thespirit@spiritscorp.network</app.developer.email>
-        
+
+        <module.name>de.spiritscorp.filehash</module.name>
+        <main.class>de.spiritscorp.FileHash.Main</main.class>
+        <jpackage.executable>${java.home}/bin/jpackage</jpackage.executable>
+        <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.png</jpackage.icon>
+
         <pl_maven.compiler.plugin.version>3.16.0</pl_maven.compiler.plugin.version>
         <pl_maven.surefire.plugin.version>3.6.1</pl_maven.surefire.plugin.version>
         <pl_maven.dependency.plugin.version>3.11.0</pl_maven.dependency.plugin.version>
         <pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
         <pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
         <pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
-        <module.name>de.spiritscorp.filehash</module.name>
-        <main.class>de.spiritscorp.FileHash.Main</main.class>
-        <jpackage.executable>${java.home}/bin/jpackage</jpackage.executable>
-        <jpackage.icon>${project.basedir}/src/resources/jpackage_icon.png</jpackage.icon>
         <pl_git.commit.id.plugin.version>10.0.1</pl_git.commit.id.plugin.version>
         <pl_license.maven.plugin.version>5.1.2</pl_license.maven.plugin.version>
         <pl_exec.maven.plugin.version>3.8.0</pl_exec.maven.plugin.version>
