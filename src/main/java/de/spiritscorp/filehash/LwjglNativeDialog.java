@@ -33,9 +33,10 @@ import org.lwjgl.util.nfd.NativeFileDialog;
 final class LwjglNativeDialog {
 
 	/**
-	 * Initializes LWJGL NFD and creates a session for one dialog.
+	 * Initializes LWJGL NFD and opens a native file dialog.
 	 *
-	 * @return a new native dialog session
+	 * @param customPath the initial path passed to the native dialog
+	 * @return the selected path, or {@code null} when the dialog is cancelled
 	 */
 	Path openFile( final Path customPath ) {
 		if( NativeFileDialog.NFD_Init() != NativeFileDialog.NFD_OKAY )

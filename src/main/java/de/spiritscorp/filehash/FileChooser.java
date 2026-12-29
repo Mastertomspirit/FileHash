@@ -35,19 +35,28 @@ final class FileChooser {
 	private final LwjglNativeDialog nativeDialog;
 	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 
+	/**
+	 * Creates a file chooser backed by the default native dialog implementation.
+	 */
 	FileChooser() {
 		this(
 				new LwjglNativeDialog() );
 	}
 
+	/**
+	 * Creates a file chooser with the supplied native dialog implementation.
+	 *
+	 * @param nativeDialog the native dialog to use
+	 */
 	FileChooser( final LwjglNativeDialog nativeDialog ) {
 		this.nativeDialog = Objects.requireNonNull( nativeDialog, "nativeDialog" );
 	}
 
 	/**
-	 * Opens the native file dialog and lets the operating system choose its initial directory.
+	 * Opens the native file dialog with the supplied initial path.
 	 *
-	 * @return the selected path, or {@code null} when the dialog is cancelled or cannot be started
+	 * @param customPath the initial path passed to the native dialog
+	 * @return the selected path, or {@code null} when the dialog is cancelled or a native linkage error occurs
 	 */
 	Path selectFile( final Path customPath ) {
 		try {
