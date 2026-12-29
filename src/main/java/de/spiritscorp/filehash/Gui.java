@@ -46,14 +46,23 @@ import javax.swing.border.LineBorder;
 class Gui extends JFrame {
 
 	private static final long serialVersionUID = 9221600233720303169L;
+	private static final Color[] FONT_COLORS = {
+			new Color( 245, 247, 250 ),
+			new Color( 147, 197, 253 ),
+			new Color( 134, 239, 172 ),
+			new Color( 253, 230, 138 ),
+			new Color( 249, 168, 212 ),
+			new Color( 253, 186, 116 ),
+			new Color( 103, 232, 249 ),
+	};
 	private final Controller controller;
-	private final UiTheme theme = new UiTheme();
 	private final Background background;
 	private final Font font = new Font( "Comic Sans MS", 1, 13 );
 	private final ImageIcon checkOk = new ImageIcon( Gui.class.getResource( "/ok_accept_128.png" ) );
 	private final ImageIcon checkNonOk = new ImageIcon( getClass().getClassLoader().getResource( "exit_close_error_128.png" ) );
 	private final ImageIcon waiting = new ImageIcon( getClass().getClassLoader().getResource( "my_computer_icon-128.png" ) );
-	private JButton startHashingButton, fileChooseButton;
+	private int fontColorIndex;
+	private JButton startHashingButton, fileChooseButton, backgroundButton, fontColorButton;
 	private JComboBox<Algorithm> algoBox;
 	private JLabel algoInfoLabel, shaInfoLabel, outputLabel, copiedLabel, checkPic, outputLabelGiven, fileInfoLabel, fileChooseLabel, versionInfoLabel;
 	private JTextField hashInputField;
@@ -66,7 +75,7 @@ class Gui extends JFrame {
 
 	public Gui( final Controller controller ) {
 		this.controller = controller;
-		background = new Background( theme );
+		background = new Background();
 		initComponents();
 		setVisible( true );
 	}
@@ -84,127 +93,140 @@ class Gui extends JFrame {
 		setContentPane( background );
 		getContentPane().addMouseListener( controller );
 
-		titleBar = new TitleBar( "File Hash", font, theme, this::closeWindow, this::minimizeWindow, this::toggleBackground, this::toggleTextColor );
+		titleBar = new TitleBar( "File Hash", font, this::closeWindow, this::minimizeWindow );
 		titleBar.setBounds( 0, 0, Gui.WIDTH, 40 );
 		getContentPane().add( titleBar );
 
-		checkPic = GuiElements.label( "CheckPic", font, theme.textColor() );
+		checkPic = GuiElements.label( "CheckPic", font, currentFontColor() );
 		checkPic.setBounds( 750, 45, 125, 125 );
 		checkPic.setIcon( waiting );
 		getContentPane().add( checkPic );
 
-		fileInfoLabel = GuiElements.label( "Zu überprüfende Datei auswählen", font, theme.textColor() );
+		fileInfoLabel = GuiElements.label( "Zu überprüfende Datei auswählen", font, currentFontColor() );
 		fileInfoLabel.setBounds( 10, 153, 313, 50 );
 		getContentPane().add( fileInfoLabel );
 
-		fileChooseLabel = GuiElements.label( "Downloads:", font, theme.mutedTextColor() );
+		fileChooseLabel = GuiElements.label( "Downloads:", font, currentFontColor() );
 		fileChooseLabel.setBounds( 333, 161, 410, 35 );
 		getContentPane().add( fileChooseLabel );
 
-		algoInfoLabel = GuiElements.label( "Hash Algorithmus auswählen", font, theme.textColor() );
+		algoInfoLabel = GuiElements.label( "Hash Algorithmus auswählen", font, currentFontColor() );
 		algoInfoLabel.setBounds( 10, 204, 313, 50 );
 		getContentPane().add( algoInfoLabel );
 
-		shaInfoLabel = GuiElements.label( "Referenz Hash", font, theme.textColor() );
+		shaInfoLabel = GuiElements.label( "Referenz Hash", font, currentFontColor() );
 		shaInfoLabel.setBounds( 10, 265, 157, 50 );
 		getContentPane().add( shaInfoLabel );
 
-		paste = GuiElements.menuItem( "einfügen", theme.menuBackground(), theme.menuTextColor(), font );
+		paste = GuiElements.menuItem( "einfügen", GuiElements.ACCENT, currentFontColor(), font );
 		paste.setPreferredSize( new Dimension( 125, 25 ) );
 		paste.addActionListener( controller );
 
-		delete = GuiElements.menuItem( "löschen", theme.menuBackground(), theme.menuTextColor(), font );
+		delete = GuiElements.menuItem( "löschen", GuiElements.ACCENT, currentFontColor(), font );
 		delete.setPreferredSize( new Dimension( 125, 25 ) );
 		delete.addActionListener( controller );
 
 		popup = new JPopupMenu();
 		popup.setLightWeightPopupEnabled( true );
-		popup.setBorder( new LineBorder( theme.accentColor(), 1, true ) );
-		popup.setBackground( theme.menuBackground() );
-		popup.setForeground( theme.menuTextColor() );
+		popup.setBorder( new LineBorder( Color.WHITE, 1, true ) );
+		popup.setBackground( GuiElements.ACCENT );
+		popup.setForeground( currentFontColor() );
 		popup.add( paste );
 		popup.add( new JSeparator() );
 		popup.add( delete );
 
-		hashInputField = GuiElements.textField( theme.fieldBackground(), theme.textColor(), theme.accentColor(), font );
+		hashInputField = GuiElements.textField( GuiElements.PANEL, currentFontColor(), GuiElements.ACCENT, font );
 		hashInputField.setBounds( 307, 277, 767, 28 );
 		hashInputField.addMouseListener( controller );
 		getContentPane().add( hashInputField );
 
-		outputLabelGiven = GuiElements.label( "Eingabe Hash", font, theme.textColor() );
+		outputLabelGiven = GuiElements.label( "Eingabe Hash", font, currentFontColor() );
 		outputLabelGiven.setHorizontalAlignment( SwingConstants.CENTER );
 		outputLabelGiven.setAlignmentX( Component.CENTER_ALIGNMENT );
 		outputLabelGiven.setBounds( 10, 414, 1064, 35 );
 		getContentPane().add( outputLabelGiven );
 
-		outputLabel = GuiElements.label( "Ausgabe Hash", font, theme.textColor() );
+		outputLabel = GuiElements.label( "Ausgabe Hash", font, currentFontColor() );
 		outputLabel.setHorizontalAlignment( SwingConstants.CENTER );
 		outputLabel.setAlignmentX( 0.5f );
 		outputLabel.setBounds( 10, 460, 1064, 35 );
 		outputLabel.addMouseListener( controller );
 		getContentPane().add( outputLabel );
 
-		copiedLabel = GuiElements.label( "", font.deriveFont( 3 ), theme.okColor() );
+		copiedLabel = GuiElements.label( "", font.deriveFont( 3 ), currentFontColor() );
 		copiedLabel.setHorizontalAlignment( SwingConstants.CENTER );
 		copiedLabel.setAlignmentX( 0.5f );
 		copiedLabel.setBounds( 210, 490, 664, 35 );
 		getContentPane().add( copiedLabel );
 
-		startHashingButton = GuiElements.button( "Prüfsumme berechnen", theme.accentColor(), Color.WHITE, font );
+		startHashingButton = GuiElements.button( "Prüfsumme berechnen", GuiElements.ACCENT, currentFontColor(), font );
 		startHashingButton.setBounds( 888, 506, 186, 35 );
 		startHashingButton.addActionListener( controller );
 		getContentPane().add( startHashingButton );
 
-		fileChooseButton = GuiElements.button( "Datei auswählen", theme.accentColor(), Color.WHITE, font );
+		fileChooseButton = GuiElements.button( "Datei auswählen", GuiElements.ACCENT, currentFontColor(), font );
 		fileChooseButton.setBounds( 888, 161, 186, 35 );
 		fileChooseButton.addActionListener( controller );
 		getContentPane().add( fileChooseButton );
 
-		algoBox = GuiElements.algorithmCombo( font, theme.fieldBackground(), theme.textColor(), theme.accentColor() );
+		algoBox = GuiElements.algorithmCombo( font, GuiElements.ACCENT, currentFontColor(), Color.WHITE );
 		algoBox.setBounds( 888, 215, 186, 28 );
 		algoBox.setSelectedItem( Algorithm.SHA256 );
 		algoBox.addMouseListener( controller );
 		getContentPane().add( algoBox );
 
-		versionInfoLabel = GuiElements.label( "V 1.1.0 FileHash    @TomSpirit", font.deriveFont( 10f ), theme.mutedTextColor() );
+		versionInfoLabel = GuiElements.label( "V 1.1.0 FileHash    @TomSpirit", font.deriveFont( 10f ), currentFontColor() );
 		versionInfoLabel.setBackground( null );
 		versionInfoLabel.setBounds( 10, 500, 200, 35 );
 		getContentPane().add( versionInfoLabel );
 
+		backgroundButton = GuiElements.button( "Hintergrund", GuiElements.ACCENT, currentFontColor(), font );
+		backgroundButton.setBounds( 10, 550, 186, 35 );
+		backgroundButton.setToolTipText( "Nächstes Hintergrundbild" );
+		backgroundButton.addActionListener( e -> background.nextImage() );
+		getContentPane().add( backgroundButton );
+
+		fontColorButton = GuiElements.button( "Schriftfarbe", GuiElements.ACCENT, currentFontColor(), font );
+		fontColorButton.setBounds( 210, 550, 186, 35 );
+		fontColorButton.setToolTipText( "Nächste Schriftfarbe" );
+		fontColorButton.addActionListener( e -> nextFontColor() );
+		getContentPane().add( fontColorButton );
+
 		SwingUtilities.updateComponentTreeUI( this );
-		applyTheme();
+		applyFontColor();
 	}
 
-	private void applyTheme() {
-		fileInfoLabel.setForeground( theme.textColor() );
-		fileChooseLabel.setForeground( theme.mutedTextColor() );
-		algoInfoLabel.setForeground( theme.textColor() );
-		shaInfoLabel.setForeground( theme.textColor() );
-		outputLabelGiven.setForeground( theme.textColor() );
-		outputLabel.setForeground( theme.textColor() );
-		copiedLabel.setForeground( theme.okColor() );
-		versionInfoLabel.setForeground( theme.mutedTextColor() );
-		hashInputField.setBackground( theme.fieldBackground() );
-		hashInputField.setForeground( theme.textColor() );
-		algoBox.setBackground( theme.fieldBackground() );
-		algoBox.setForeground( theme.textColor() );
-		paste.setBackground( theme.menuBackground() );
-		paste.setForeground( theme.menuTextColor() );
-		delete.setBackground( theme.menuBackground() );
-		delete.setForeground( theme.menuTextColor() );
-		popup.setBackground( theme.menuBackground() );
-		popup.setForeground( theme.menuTextColor() );
+	private Color currentFontColor() {
+		return FONT_COLORS[fontColorIndex];
 	}
 
-	private void toggleBackground() {
-		theme.toggleWallpaper();
-		background.repaint();
+	private void nextFontColor() {
+		fontColorIndex = ( fontColorIndex + 1 ) % FONT_COLORS.length;
+		applyFontColor();
 	}
 
-	private void toggleTextColor() {
-		theme.toggleTextColor();
-		applyTheme();
-		background.repaint();
+	private void applyFontColor() {
+		final Color color = currentFontColor();
+		fileInfoLabel.setForeground( color );
+		fileChooseLabel.setForeground( color );
+		algoInfoLabel.setForeground( color );
+		shaInfoLabel.setForeground( color );
+		outputLabelGiven.setForeground( color );
+		outputLabel.setForeground( color );
+		copiedLabel.setForeground( color );
+		versionInfoLabel.setForeground( color );
+		checkPic.setForeground( color );
+		hashInputField.setForeground( color );
+		hashInputField.setCaretColor( Color.WHITE );
+		algoBox.setForeground( color );
+		paste.setForeground( color );
+		delete.setForeground( color );
+		popup.setForeground( color );
+		startHashingButton.setForeground( color );
+		fileChooseButton.setForeground( color );
+		backgroundButton.setForeground( color );
+		fontColorButton.setForeground( color );
+		titleBar.setFontColor( color );
 	}
 
 	private void minimizeWindow() {

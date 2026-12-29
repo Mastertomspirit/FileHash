@@ -21,20 +21,29 @@ package de.spiritscorp.filehash;
  */
 
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
 import java.awt.RenderingHints;
 
+import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
+import javax.swing.JList;
 import javax.swing.JMenuItem;
 import javax.swing.JTextField;
 import javax.swing.border.LineBorder;
 
 final class GuiElements {
+
+	static final Color ACCENT = new Color( 37, 99, 235 );
+	static final Color PANEL = new Color( 15, 23, 42, 245 );
+	static final Color TITLE_BUTTON = new Color( 71, 85, 105 );
+	static final Color CLOSE_BUTTON = new Color( 185, 65, 75 );
+	static final Color OVERLAY = new Color( 0, 0, 0, 80 );
 
 	private GuiElements() {
 	}
@@ -66,6 +75,9 @@ final class GuiElements {
 		final JTextField field = new JTextField();
 		field.setBackground( background );
 		field.setForeground( foreground );
+		field.setCaretColor( Color.WHITE );
+		field.setSelectionColor( accent );
+		field.setSelectedTextColor( Color.WHITE );
 		field.setBorder( new LineBorder( accent, 1, true ) );
 		field.setFont( font );
 		field.setEditable( true );
@@ -77,7 +89,19 @@ final class GuiElements {
 		combo.setFont( font );
 		combo.setBackground( background );
 		combo.setForeground( foreground );
+		combo.setOpaque( true );
 		combo.setBorder( new LineBorder( accent, 1, true ) );
+		combo.setRenderer( new DefaultListCellRenderer() {
+			private static final long serialVersionUID = 1L;
+
+			@Override
+			public Component getListCellRendererComponent( final JList<?> list, final Object value, final int index, final boolean isSelected, final boolean cellHasFocus ) {
+				final Component component = super.getListCellRendererComponent( list, value, index, isSelected, cellHasFocus );
+				component.setBackground( isSelected ? background.darker() : background );
+				component.setForeground( combo.getForeground() );
+				return component;
+			}
+		} );
 		return combo;
 	}
 

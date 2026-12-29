@@ -39,23 +39,26 @@ import javax.swing.SwingUtilities;
 final class TitleBar extends JPanel {
 
 	private static final long serialVersionUID = 1L;
+	private final JLabel titleLabel;
+	private final JButton minimizeButton;
+	private final JButton closeButton;
 
-	TitleBar( final String title, final Font font, final UiTheme theme, final Runnable closeAction, final Runnable minimizeAction, final Runnable backgroundAction, final Runnable textAction ) {
+	TitleBar( final String title, final Font font, final Runnable closeAction, final Runnable minimizeAction ) {
 		setLayout( new BorderLayout( 8, 0 ) );
-		setBackground( theme.panelColor() );
+		setBackground( GuiElements.PANEL );
 		setOpaque( true );
 
-		final JLabel titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 16f ), Color.WHITE );
+		titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 16f ), Color.WHITE );
 		final JPanel dragArea = new JPanel();
 		dragArea.setOpaque( false );
 		dragArea.setCursor( Cursor.getPredefinedCursor( Cursor.MOVE_CURSOR ) );
 
 		final JPanel controls = new JPanel( new FlowLayout( FlowLayout.RIGHT, 6, 0 ) );
 		controls.setOpaque( false );
-		controls.add( titleButton( "BG", 34, theme.titleButtonColor(), font, "Hintergrund wechseln", backgroundAction ) );
-		controls.add( titleButton( "A", 34, theme.titleButtonColor(), font, "Schriftfarbe wechseln", textAction ) );
-		controls.add( titleButton( "_", 36, theme.titleButtonColor(), font, "Minimieren", minimizeAction ) );
-		controls.add( titleButton( "X", 36, theme.closeButtonColor(), font, "Schließen", closeAction ) );
+		minimizeButton = titleButton( "_", GuiElements.TITLE_BUTTON, font, "Minimieren", minimizeAction );
+		closeButton = titleButton( "X", GuiElements.CLOSE_BUTTON, font, "Schließen", closeAction );
+		controls.add( minimizeButton );
+		controls.add( closeButton );
 
 		add( titleLabel, BorderLayout.WEST );
 		add( dragArea, BorderLayout.CENTER );
@@ -92,9 +95,16 @@ final class TitleBar extends JPanel {
 		dragArea.addMouseMotionListener( dragHandler );
 	}
 
-	private static JButton titleButton( final String text, final int width, final Color background, final Font font, final String tooltip, final Runnable action ) {
+	void setFontColor( final Color color ) {
+		titleLabel.setForeground( color );
+		minimizeButton.setForeground( color );
+		closeButton.setForeground( color );
+	}
+
+	private static JButton titleButton( final String text, final Color background, final Font font, final String tooltip, final Runnable action ) {
 		final JButton button = GuiElements.button( text, background, Color.WHITE, font.deriveFont( Font.BOLD, 15f ) );
-		button.setPreferredSize( new Dimension( width, 28 ) );
+		button.setPreferredSize( new Dimension( 44, 32 ) );
+		button.setMinimumSize( new Dimension( 44, 32 ) );
 		button.setToolTipText( tooltip );
 		button.addActionListener( e -> action.run() );
 		return button;
