@@ -20,7 +20,7 @@ package de.spiritscorp.filehash;
  * 		along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -31,17 +31,9 @@ import org.junit.jupiter.api.Test;
 class FileChooserTest {
 
 	@Test
-	void defaultConstructorCreatesChooser() {
-		assertDoesNotThrow( () -> {
-			new FileChooser();
-		} );
-	}
-
-	@Test
-	void acceptsNativeDialog() {
-		assertDoesNotThrow( () -> {
-			new FileChooser( new LwjglNativeDialog() );
-		} );
+	void constructorsCreateChoosers() {
+		assertNotNull( new FileChooser() );
+		assertNotNull( new FileChooser( new LwjglNativeDialog() ) );
 	}
 
 	@Test
