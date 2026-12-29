@@ -49,8 +49,8 @@ final class TitleBar extends JPanel {
 		setBackground( GuiElements.PANEL );
 		setOpaque( true );
 
-		titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 26f ), Color.WHITE );
-		titleLabel.setBorder( new EmptyBorder( 0, 15, 0, 0 ) );
+		titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 32f ), Color.WHITE );
+		titleLabel.setBorder( new EmptyBorder( 0, 25, 0, 0 ) );
 		final JPanel dragArea = new JPanel();
 		dragArea.setOpaque( false );
 		dragArea.setCursor( Cursor.getPredefinedCursor( Cursor.MOVE_CURSOR ) );

@@ -29,7 +29,7 @@ import java.util.logging.Logger;
 
 public class FontLoader {
 
-	private static final Logger LOG = Logger.getLogger( FontLoader.class.getName() );
+	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 
 	private FontLoader() {
 	};
