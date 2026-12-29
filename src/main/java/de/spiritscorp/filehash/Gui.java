@@ -27,6 +27,8 @@ import java.awt.Font;
 import java.awt.Frame;
 import java.awt.Toolkit;
 import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -41,6 +43,7 @@ import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.WindowConstants;
 import javax.swing.border.LineBorder;
 
 class Gui extends JFrame {
@@ -69,6 +72,7 @@ class Gui extends JFrame {
 	private JMenuItem paste, delete;
 	private JPopupMenu popup;
 	private TitleBar titleBar;
+	private static final Logger LOG = Logger.getLogger( Gui.class.descriptorString() );
 
 	public static final int WIDTH = 1100;
 	public static final int HEIGHT = 640;
@@ -84,26 +88,26 @@ class Gui extends JFrame {
 		setLookAndFeel();
 		setTitle( "File Hash" );
 		setUndecorated( true );
-		setDefaultCloseOperation( JFrame.EXIT_ON_CLOSE );
+		setDefaultCloseOperation( WindowConstants.EXIT_ON_CLOSE );
 		setSize( Gui.WIDTH, Gui.HEIGHT );
 		setLocale( Locale.getDefault() );
 		setResizable( false );
 		setLocationRelativeTo( null );
-		setIconImage( Toolkit.getDefaultToolkit().getImage( getClass().getResource( "/secure-shell-information_64.png" ) ) );
+		setIconImage( Toolkit.getDefaultToolkit().getImage( getClass().getResource( "/jpackage_icon.png" ) ) );
 		setContentPane( background );
 		getContentPane().addMouseListener( controller );
 
 		titleBar = new TitleBar( "File Hash", font, this::closeWindow, this::minimizeWindow );
-		titleBar.setBounds( 0, 0, Gui.WIDTH, 40 );
+		titleBar.setBounds( 0, 0, Gui.WIDTH, 60 );
 		getContentPane().add( titleBar );
 
 		checkPic = GuiElements.label( "CheckPic", font, currentFontColor() );
-		checkPic.setBounds( 750, 45, 125, 125 );
+		checkPic.setBounds( 750, 140, 125, 125 );
 		checkPic.setIcon( waiting );
 		getContentPane().add( checkPic );
 
 		fileInfoLabel = GuiElements.label( "Zu überprüfende Datei auswählen", font, currentFontColor() );
-		fileInfoLabel.setBounds( 10, 153, 313, 50 );
+		fileInfoLabel.setBounds( 25, 153, 313, 50 );
 		getContentPane().add( fileInfoLabel );
 
 		fileChooseLabel = GuiElements.label( "Downloads:", font, currentFontColor() );
@@ -111,11 +115,11 @@ class Gui extends JFrame {
 		getContentPane().add( fileChooseLabel );
 
 		algoInfoLabel = GuiElements.label( "Hash Algorithmus auswählen", font, currentFontColor() );
-		algoInfoLabel.setBounds( 10, 204, 313, 50 );
+		algoInfoLabel.setBounds( 25, 204, 313, 50 );
 		getContentPane().add( algoInfoLabel );
 
 		shaInfoLabel = GuiElements.label( "Referenz Hash", font, currentFontColor() );
-		shaInfoLabel.setBounds( 10, 265, 157, 50 );
+		shaInfoLabel.setBounds( 25, 265, 157, 50 );
 		getContentPane().add( shaInfoLabel );
 
 		paste = GuiElements.menuItem( "einfügen", GuiElements.ACCENT, currentFontColor(), font );
@@ -143,13 +147,13 @@ class Gui extends JFrame {
 		outputLabelGiven = GuiElements.label( "Eingabe Hash", font, currentFontColor() );
 		outputLabelGiven.setHorizontalAlignment( SwingConstants.CENTER );
 		outputLabelGiven.setAlignmentX( Component.CENTER_ALIGNMENT );
-		outputLabelGiven.setBounds( 10, 414, 1064, 35 );
+		outputLabelGiven.setBounds( 25, 414, 1064, 35 );
 		getContentPane().add( outputLabelGiven );
 
 		outputLabel = GuiElements.label( "Ausgabe Hash", font, currentFontColor() );
 		outputLabel.setHorizontalAlignment( SwingConstants.CENTER );
 		outputLabel.setAlignmentX( 0.5f );
-		outputLabel.setBounds( 10, 460, 1064, 35 );
+		outputLabel.setBounds( 25, 460, 1064, 35 );
 		outputLabel.addMouseListener( controller );
 		getContentPane().add( outputLabel );
 
@@ -160,7 +164,7 @@ class Gui extends JFrame {
 		getContentPane().add( copiedLabel );
 
 		startHashingButton = GuiElements.button( "Prüfsumme berechnen", GuiElements.ACCENT, currentFontColor(), font );
-		startHashingButton.setBounds( 888, 506, 186, 35 );
+		startHashingButton.setBounds( 888, 525, 186, 35 );
 		startHashingButton.addActionListener( controller );
 		getContentPane().add( startHashingButton );
 
@@ -175,21 +179,22 @@ class Gui extends JFrame {
 		algoBox.addMouseListener( controller );
 		getContentPane().add( algoBox );
 
-		versionInfoLabel = GuiElements.label( "V 1.1.0 FileHash    @TomSpirit", font.deriveFont( 10f ), currentFontColor() );
+		final String versionString = "V " + Main.APP_VERSION + "   @TheSpirit";
+		versionInfoLabel = GuiElements.label( versionString, font.deriveFont( 10f ), currentFontColor().brighter() );
 		versionInfoLabel.setBackground( null );
-		versionInfoLabel.setBounds( 10, 500, 200, 35 );
+		versionInfoLabel.setBounds( 25, 580, 200, 35 );
 		getContentPane().add( versionInfoLabel );
 
 		backgroundButton = GuiElements.button( "Hintergrund", GuiElements.ACCENT, currentFontColor(), font );
-		backgroundButton.setBounds( 10, 550, 186, 35 );
+		backgroundButton.setBounds( 25, 525, 186, 35 );
 		backgroundButton.setToolTipText( "Nächstes Hintergrundbild" );
-		backgroundButton.addActionListener( e -> background.nextImage() );
+		backgroundButton.addActionListener( _ -> background.nextImage() );
 		getContentPane().add( backgroundButton );
 
 		fontColorButton = GuiElements.button( "Schriftfarbe", GuiElements.ACCENT, currentFontColor(), font );
-		fontColorButton.setBounds( 210, 550, 186, 35 );
+		fontColorButton.setBounds( 225, 525, 186, 35 );
 		fontColorButton.setToolTipText( "Nächste Schriftfarbe" );
-		fontColorButton.addActionListener( e -> nextFontColor() );
+		fontColorButton.addActionListener( _ -> nextFontColor() );
 		getContentPane().add( fontColorButton );
 
 		SwingUtilities.updateComponentTreeUI( this );
@@ -226,7 +231,6 @@ class Gui extends JFrame {
 		fileChooseButton.setForeground( color );
 		backgroundButton.setForeground( color );
 		fontColorButton.setForeground( color );
-		titleBar.setFontColor( color );
 	}
 
 	private void minimizeWindow() {
@@ -241,7 +245,12 @@ class Gui extends JFrame {
 		try {
 			UIManager.setLookAndFeel( UIManager.getSystemLookAndFeelClassName() );
 		}catch( ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException e ) {
-			e.printStackTrace();
+			LOG.log( Level.WARNING, "System Look and Feel unavailable, using cross-platform fallback.", e );
+			try {
+				UIManager.setLookAndFeel( UIManager.getCrossPlatformLookAndFeelClassName() );
+			}catch( ClassNotFoundException | InstantiationException | IllegalAccessException | UnsupportedLookAndFeelException ex ) {
+				LOG.log( Level.SEVERE, "Failed to apply fallback Look and Feel.", ex );
+			}
 		}
 	}
 

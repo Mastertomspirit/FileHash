@@ -26,16 +26,21 @@ import java.awt.Cursor;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.Rectangle;
 import java.awt.RenderingHints;
 
+import javax.swing.BorderFactory;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JMenuItem;
 import javax.swing.JTextField;
 import javax.swing.border.LineBorder;
+import javax.swing.plaf.ComboBoxUI;
+import javax.swing.plaf.basic.BasicComboBoxUI;
 
 final class GuiElements {
 
@@ -84,34 +89,14 @@ final class GuiElements {
 		return field;
 	}
 
-	static JComboBox<Algorithm> algorithmCombo( final Font font, final Color background, final Color foreground, final Color accent ) {
-		final JComboBox<Algorithm> combo = new JComboBox<>( Algorithm.values() );
-		combo.setFont( font );
-		combo.setBackground( background );
-		combo.setForeground( foreground );
-		combo.setOpaque( true );
-		combo.setBorder( new LineBorder( accent, 1, true ) );
-		combo.setRenderer( new DefaultListCellRenderer() {
-			private static final long serialVersionUID = 1L;
-
-			@Override
-			public Component getListCellRendererComponent( final JList<?> list, final Object value, final int index, final boolean isSelected, final boolean cellHasFocus ) {
-				final Component component = super.getListCellRendererComponent( list, value, index, isSelected, cellHasFocus );
-				component.setBackground( isSelected ? background.darker() : background );
-				component.setForeground( combo.getForeground() );
-				return component;
-			}
-		} );
-		return combo;
-	}
-
 	private static final class RoundedButton extends JButton {
 
-		private static final long serialVersionUID = 1L;
+		private static final long serialVersionUID = -7100688221060906331L;
 		private final Color color;
 
 		private RoundedButton( final String text, final Color color, final Color foreground ) {
-			super( text );
+			super(
+					text );
 			this.color = color;
 			setContentAreaFilled( false );
 			setBorderPainted( false );
@@ -133,5 +118,131 @@ final class GuiElements {
 				g2.dispose();
 			}
 		}
+	}
+
+	/**
+	 * Creates a custom-styled {@link JComboBox} for selecting an {@link Algorithm}.
+	 * Overrides the default Look-and-Feel UI to ensure consistent background, border,
+	 * and arrow button rendering across platforms.
+	 *
+	 * @param font       the font applied to the combo box and its items
+	 * @param background the base background color
+	 * @param foreground the text and arrow icon color
+	 * @param accent     the border color
+	 * @return a configured {@link JComboBox} instance
+	 */
+	static JComboBox<Algorithm> algorithmCombo( final Font font, final Color background, final Color foreground, final Color accent ) {
+		final JComboBox<Algorithm> combo = new JComboBox<>( Algorithm.values() ) {
+
+			@Override
+			public void updateUI() {
+				// Re-apply the custom UI to prevent Look-and-Feel updates from resetting it
+				super.updateUI();
+				setUI( createCustomUI( background, foreground ) );
+			}
+		};
+
+		combo.setFont( font );
+		combo.setBackground( background );
+		combo.setForeground( foreground );
+		combo.setOpaque( false ); // Custom UI handles background painting directly
+
+		combo.setRenderer( new DefaultListCellRenderer() {
+
+			@Override
+			public Component getListCellRendererComponent( final JList<?> list, final Object value, final int index, final boolean isSelected, final boolean cellHasFocus ) {
+				final JLabel label = (JLabel) super.getListCellRendererComponent( list, value, index, isSelected, cellHasFocus );
+				label.setOpaque( true );
+				label.setBackground( isSelected ? background.darker() : background );
+				label.setForeground( foreground );
+				label.setBorder( BorderFactory.createEmptyBorder( 0, 6, 0, 6 ) ); // Inner left/right padding
+				return label;
+			}
+		} );
+
+		return combo;
+	}
+
+	/**
+	 * Creates a custom {@link BasicComboBoxUI} that paints the entire component background
+	 * and replaces the default arrow button to avoid system Look-and-Feel artifacts.
+	 *
+	 * @param background the base background color
+	 * @param foreground the arrow triangle color
+	 * @param accent     the accent color (reserved for further styling if needed)
+	 * @return a customized {@link ComboBoxUI}
+	 */
+	private static ComboBoxUI createCustomUI( final Color background, final Color foreground ) {
+		// Mix background with 20% white for a clearly visible arrow button area
+		final Color arrowBackground = lighten( background, 0.20f );
+
+		return new BasicComboBoxUI() {
+			@Override
+			protected void installDefaults() {
+				super.installDefaults();
+				comboBox.setBackground( background );
+				comboBox.setForeground( foreground );
+			}
+
+			@Override
+			public void paint( final Graphics g, final JComponent c ) {
+				// Fill the entire combo box area to eliminate white L&F remnants
+				g.setColor( background );
+				g.fillRect( 0, 0, c.getWidth(), c.getHeight() );
+				super.paint( g, c );
+			}
+
+			@Override
+			public void paintCurrentValueBackground( final Graphics g, final Rectangle bounds, final boolean hasFocus ) {
+				g.setColor( background );
+				g.fillRect( bounds.x, bounds.y, bounds.width, bounds.height );
+			}
+
+			@Override
+			protected JButton createArrowButton() {
+				final JButton button = new JButton() {
+
+					@Override
+					protected void paintComponent( final Graphics g ) {
+						final Graphics2D g2 = (Graphics2D) g.create();
+						g2.setRenderingHint( RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON );
+
+						// Paint the distinct arrow button background
+						g2.setColor( arrowBackground );
+						g2.fillRect( 0, 0, getWidth(), getHeight() );
+
+						// Draw a centered downward-pointing triangle
+						final int size = 5;
+						final int cx = getWidth() / 2;
+						final int cy = getHeight() / 2;
+						final int[] xPoints = { cx - size, cx + size, cx };
+						final int[] yPoints = { cy - ( size / 2 ), cy - ( size / 2 ), cy + ( size / 2 ) + 1 };
+
+						g2.setColor( foreground );
+						g2.fillPolygon( xPoints, yPoints, 3 );
+						g2.dispose();
+					}
+				};
+				button.setBorder( BorderFactory.createEmptyBorder() );
+				button.setContentAreaFilled( false );
+				button.setFocusPainted( false );
+				button.setOpaque( false );
+				return button;
+			}
+		};
+	}
+
+	/**
+	 * Lightens a given color by blending it toward white by the specified factor.
+	 *
+	 * @param color  the original color
+	 * @param factor the blend factor between 0.0 (unchanged) and 1.0 (pure white)
+	 * @return the lightened {@link Color}
+	 */
+	private static Color lighten( final Color color, final float factor ) {
+		final int r = Math.min( 255, Math.round( color.getRed() + ( 255 - color.getRed() ) * factor ) );
+		final int g = Math.min( 255, Math.round( color.getGreen() + ( 255 - color.getGreen() ) * factor ) );
+		final int b = Math.min( 255, Math.round( color.getBlue() + ( 255 - color.getBlue() ) * factor ) );
+		return new Color( r, g, b, color.getAlpha() );
 	}
 }

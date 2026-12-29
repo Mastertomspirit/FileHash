@@ -35,10 +35,11 @@ import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
+import javax.swing.border.EmptyBorder;
 
 final class TitleBar extends JPanel {
 
-	private static final long serialVersionUID = 1L;
+	private static final long serialVersionUID = 2626494371672845905L;
 	private final JLabel titleLabel;
 	private final JButton minimizeButton;
 	private final JButton closeButton;
@@ -49,12 +50,14 @@ final class TitleBar extends JPanel {
 		setOpaque( true );
 
 		titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 16f ), Color.WHITE );
+		titleLabel.setBorder( new EmptyBorder( 0, 15, 0, 0 ) );
 		final JPanel dragArea = new JPanel();
 		dragArea.setOpaque( false );
 		dragArea.setCursor( Cursor.getPredefinedCursor( Cursor.MOVE_CURSOR ) );
 
-		final JPanel controls = new JPanel( new FlowLayout( FlowLayout.RIGHT, 6, 0 ) );
+		final JPanel controls = new JPanel( new FlowLayout( FlowLayout.TRAILING, 15, 15 ) );
 		controls.setOpaque( false );
+		controls.setBorder( new EmptyBorder( 0, 0, 0, 0 ) );
 		minimizeButton = titleButton( "_", GuiElements.TITLE_BUTTON, font, "Minimieren", minimizeAction );
 		closeButton = titleButton( "X", GuiElements.CLOSE_BUTTON, font, "Schließen", closeAction );
 		controls.add( minimizeButton );
@@ -95,18 +98,12 @@ final class TitleBar extends JPanel {
 		dragArea.addMouseMotionListener( dragHandler );
 	}
 
-	void setFontColor( final Color color ) {
-		titleLabel.setForeground( color );
-		minimizeButton.setForeground( color );
-		closeButton.setForeground( color );
-	}
-
 	private static JButton titleButton( final String text, final Color background, final Font font, final String tooltip, final Runnable action ) {
 		final JButton button = GuiElements.button( text, background, Color.WHITE, font.deriveFont( Font.BOLD, 15f ) );
 		button.setPreferredSize( new Dimension( 44, 32 ) );
 		button.setMinimumSize( new Dimension( 44, 32 ) );
 		button.setToolTipText( tooltip );
-		button.addActionListener( e -> action.run() );
+		button.addActionListener( _ -> action.run() );
 		return button;
 	}
 }
