@@ -22,7 +22,6 @@ package de.spiritscorp.filehash;
 
 import java.awt.Font;
 import java.awt.FontFormatException;
-import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.logging.Level;
@@ -36,10 +35,9 @@ public class FontLoader {
 	};
 
 	static Font load( final float size ) {
-		try( InputStream is = FontLoader.class.getResourceAsStream( "/font/Love_Ya_Like_A_Sister/LoveYaLikeASister-Regular.ttf-Bold.ttf" ) ) {
+		try( InputStream is = FontLoader.class.getResourceAsStream( "/font/Love_Ya_Like_A_Sister/LoveYaLikeASister-Regular.ttf" ) ) {
 			if( is == null ) { throw new IOException( "Font resource not found" ); }
 			final Font baseFont = Font.createFont( Font.TRUETYPE_FONT, is );
-			GraphicsEnvironment.getLocalGraphicsEnvironment().registerFont( baseFont );
 			return baseFont.deriveFont( Font.BOLD, size );
 		}catch( FontFormatException | IOException ex ) {
 			LOG.log( Level.WARNING, "Custom Font can not be load", ex );
