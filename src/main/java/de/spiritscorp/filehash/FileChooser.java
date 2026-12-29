@@ -21,6 +21,7 @@ package de.spiritscorp.filehash;
  */
 
 import java.awt.Dimension;
+import java.awt.Font;
 import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -33,7 +34,7 @@ class FileChooser extends JFileChooser {
 	private static final long serialVersionUID = -4898558758203521262L;
 	private final int width = 1000, height = 500;
 
-	FileChooser( final Path currentPath ) {
+	FileChooser( final Path currentPath, final Font font ) {
 		if( currentPath != null && Files.exists( currentPath ) ) {
 			setCurrentDirectory( currentPath.toFile() );
 		}else {
@@ -45,7 +46,7 @@ class FileChooser extends JFileChooser {
 		setFileSelectionMode( JFileChooser.FILES_AND_DIRECTORIES );
 		setMultiSelectionEnabled( false );
 		setAcceptAllFileFilterUsed( true );
-
+		setFont( font );
 		showDialog( FileChooser.this, "Auswählen" );
 	}
 }

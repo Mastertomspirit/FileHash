@@ -128,10 +128,9 @@ final class GuiElements {
 	 * @param font       the font applied to the combo box and its items
 	 * @param background the base background color
 	 * @param foreground the text and arrow icon color
-	 * @param accent     the border color
 	 * @return a configured {@link JComboBox} instance
 	 */
-	static JComboBox<Algorithm> algorithmCombo( final Font font, final Color background, final Color foreground, final Color accent ) {
+	static JComboBox<Algorithm> algorithmCombo( final Font font, final Color background, final Color foreground ) {
 		final JComboBox<Algorithm> combo = new JComboBox<>( Algorithm.values() ) {
 
 			@Override

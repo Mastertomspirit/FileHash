@@ -25,6 +25,7 @@ import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Frame;
+import java.awt.Insets;
 import java.awt.Toolkit;
 import java.util.Locale;
 import java.util.logging.Level;
@@ -49,6 +50,7 @@ import javax.swing.border.LineBorder;
 class Gui extends JFrame {
 
 	private static final long serialVersionUID = 9221600233720303169L;
+	private static final Logger LOG = Logger.getLogger( Gui.class.getName() );
 	private static final Color[] FONT_COLORS = {
 			new Color( 245, 247, 250 ),
 			new Color( 147, 197, 253 ),
@@ -60,7 +62,7 @@ class Gui extends JFrame {
 	};
 	private final Controller controller;
 	private final Background background;
-	private final Font font = new Font( "Comic Sans MS", 1, 13 );
+	private final Font customFont = FontLoader.load( 14f );
 	private final ImageIcon checkOk = new ImageIcon( Gui.class.getResource( "/ok_accept_128.png" ) );
 	private final ImageIcon checkNonOk = new ImageIcon( getClass().getClassLoader().getResource( "exit_close_error_128.png" ) );
 	private final ImageIcon waiting = new ImageIcon( getClass().getClassLoader().getResource( "my_computer_icon-128.png" ) );
@@ -71,8 +73,6 @@ class Gui extends JFrame {
 	private JTextField hashInputField;
 	private JMenuItem paste, delete;
 	private JPopupMenu popup;
-	private TitleBar titleBar;
-	private static final Logger LOG = Logger.getLogger( Gui.class.descriptorString() );
 
 	public static final int WIDTH = 1100;
 	public static final int HEIGHT = 640;
@@ -85,6 +85,7 @@ class Gui extends JFrame {
 	}
 
 	private void initComponents() {
+		TitleBar titleBar;
 		setLookAndFeel();
 		setTitle( "File Hash" );
 		setUndecorated( true );
@@ -96,38 +97,43 @@ class Gui extends JFrame {
 		setIconImage( Toolkit.getDefaultToolkit().getImage( getClass().getResource( "/jpackage_icon.png" ) ) );
 		setContentPane( background );
 		getContentPane().addMouseListener( controller );
+		setFont( customFont );
 
-		titleBar = new TitleBar( "File Hash", font, this::closeWindow, this::minimizeWindow );
+		titleBar = new TitleBar( "File Hash", customFont, this::minimizeWindow );
 		titleBar.setBounds( 0, 0, Gui.WIDTH, 60 );
 		getContentPane().add( titleBar );
 
-		checkPic = GuiElements.label( "CheckPic", font, currentFontColor() );
-		checkPic.setBounds( 750, 140, 125, 125 );
+		checkPic = GuiElements.label( "CheckPic", customFont, currentFontColor() );
+		checkPic.setBounds( 910, 85, 125, 125 );
 		checkPic.setIcon( waiting );
 		getContentPane().add( checkPic );
 
-		fileInfoLabel = GuiElements.label( "Zu überprüfende Datei auswählen", font, currentFontColor() );
-		fileInfoLabel.setBounds( 25, 153, 313, 50 );
+		fileInfoLabel = GuiElements.label( "Zu überprüfende Datei auswählen", customFont, currentFontColor() );
+		fileInfoLabel.setBounds( 25, 228, 313, 50 );
 		getContentPane().add( fileInfoLabel );
 
-		fileChooseLabel = GuiElements.label( "Downloads:", font, currentFontColor() );
-		fileChooseLabel.setBounds( 333, 161, 410, 35 );
+		fileChooseLabel = GuiElements.label( "Downloads:", customFont, currentFontColor() );
+		fileChooseLabel.setBounds( 307, 236, 410, 35 );
 		getContentPane().add( fileChooseLabel );
 
-		algoInfoLabel = GuiElements.label( "Hash Algorithmus auswählen", font, currentFontColor() );
-		algoInfoLabel.setBounds( 25, 204, 313, 50 );
+		algoInfoLabel = GuiElements.label( "Hash Algorithmus auswählen", customFont, currentFontColor() );
+		algoInfoLabel.setBounds( 25, 279, 313, 50 );
 		getContentPane().add( algoInfoLabel );
 
-		shaInfoLabel = GuiElements.label( "Referenz Hash", font, currentFontColor() );
-		shaInfoLabel.setBounds( 25, 265, 157, 50 );
+		shaInfoLabel = GuiElements.label( "Referenz Hash", customFont, currentFontColor() );
+		shaInfoLabel.setBounds( 25, 340, 157, 50 );
 		getContentPane().add( shaInfoLabel );
 
-		paste = GuiElements.menuItem( "einfügen", GuiElements.ACCENT, currentFontColor(), font );
+		paste = GuiElements.menuItem( "einfügen", GuiElements.ACCENT, currentFontColor(), customFont );
 		paste.setPreferredSize( new Dimension( 125, 25 ) );
+		paste.setMargin( new Insets( 0, 0, 0, 0 ) );
+		paste.setIconTextGap( 0 );
 		paste.addActionListener( controller );
 
-		delete = GuiElements.menuItem( "löschen", GuiElements.ACCENT, currentFontColor(), font );
+		delete = GuiElements.menuItem( "löschen", GuiElements.ACCENT, currentFontColor(), customFont );
 		delete.setPreferredSize( new Dimension( 125, 25 ) );
+		delete.setMargin( new Insets( 0, 0, 0, 0 ) );
+		delete.setIconTextGap( 0 );
 		delete.addActionListener( controller );
 
 		popup = new JPopupMenu();
@@ -139,59 +145,60 @@ class Gui extends JFrame {
 		popup.add( new JSeparator() );
 		popup.add( delete );
 
-		hashInputField = GuiElements.textField( GuiElements.PANEL, currentFontColor(), GuiElements.ACCENT, font );
-		hashInputField.setBounds( 307, 277, 767, 28 );
+		hashInputField = GuiElements.textField( GuiElements.PANEL, currentFontColor(), GuiElements.ACCENT, customFont );
+		hashInputField.setBounds( 307, 352, 767, 28 );
 		hashInputField.addMouseListener( controller );
+		hashInputField.setCaretColor( Color.WHITE );
 		getContentPane().add( hashInputField );
 
-		outputLabelGiven = GuiElements.label( "Eingabe Hash", font, currentFontColor() );
+		outputLabelGiven = GuiElements.label( "Eingabe Hash", customFont, currentFontColor() );
 		outputLabelGiven.setHorizontalAlignment( SwingConstants.CENTER );
 		outputLabelGiven.setAlignmentX( Component.CENTER_ALIGNMENT );
 		outputLabelGiven.setBounds( 25, 414, 1064, 35 );
 		getContentPane().add( outputLabelGiven );
 
-		outputLabel = GuiElements.label( "Ausgabe Hash", font, currentFontColor() );
+		outputLabel = GuiElements.label( "Ausgabe Hash", customFont, currentFontColor() );
 		outputLabel.setHorizontalAlignment( SwingConstants.CENTER );
 		outputLabel.setAlignmentX( 0.5f );
 		outputLabel.setBounds( 25, 460, 1064, 35 );
 		outputLabel.addMouseListener( controller );
 		getContentPane().add( outputLabel );
 
-		copiedLabel = GuiElements.label( "", font.deriveFont( 3 ), currentFontColor() );
+		copiedLabel = GuiElements.label( "", customFont.deriveFont( 3 ), currentFontColor() );
 		copiedLabel.setHorizontalAlignment( SwingConstants.CENTER );
 		copiedLabel.setAlignmentX( 0.5f );
 		copiedLabel.setBounds( 210, 490, 664, 35 );
 		getContentPane().add( copiedLabel );
 
-		startHashingButton = GuiElements.button( "Prüfsumme berechnen", GuiElements.ACCENT, currentFontColor(), font );
-		startHashingButton.setBounds( 888, 525, 186, 35 );
+		startHashingButton = GuiElements.button( "Prüfsumme berechnen", GuiElements.ACCENT, currentFontColor(), customFont );
+		startHashingButton.setBounds( 868, 525, 206, 35 );
 		startHashingButton.addActionListener( controller );
 		getContentPane().add( startHashingButton );
 
-		fileChooseButton = GuiElements.button( "Datei auswählen", GuiElements.ACCENT, currentFontColor(), font );
-		fileChooseButton.setBounds( 888, 161, 186, 35 );
+		fileChooseButton = GuiElements.button( "Datei auswählen", GuiElements.ACCENT, currentFontColor(), customFont );
+		fileChooseButton.setBounds( 888, 236, 186, 35 );
 		fileChooseButton.addActionListener( controller );
 		getContentPane().add( fileChooseButton );
 
-		algoBox = GuiElements.algorithmCombo( font, GuiElements.ACCENT, currentFontColor(), Color.WHITE );
-		algoBox.setBounds( 888, 215, 186, 28 );
+		algoBox = GuiElements.algorithmCombo( customFont, GuiElements.ACCENT, currentFontColor() );
+		algoBox.setBounds( 888, 290, 186, 28 );
 		algoBox.setSelectedItem( Algorithm.SHA256 );
 		algoBox.addMouseListener( controller );
 		getContentPane().add( algoBox );
 
 		final String versionString = "V " + Main.APP_VERSION + "   @TheSpirit";
-		versionInfoLabel = GuiElements.label( versionString, font.deriveFont( 10f ), currentFontColor().brighter() );
+		versionInfoLabel = GuiElements.label( versionString, customFont.deriveFont( 10f ), currentFontColor().brighter() );
 		versionInfoLabel.setBackground( null );
-		versionInfoLabel.setBounds( 25, 580, 200, 35 );
+		versionInfoLabel.setBounds( 25, 600, 200, 35 );
 		getContentPane().add( versionInfoLabel );
 
-		backgroundButton = GuiElements.button( "Hintergrund", GuiElements.ACCENT, currentFontColor(), font );
+		backgroundButton = GuiElements.button( "Hintergrund", GuiElements.ACCENT, currentFontColor(), customFont );
 		backgroundButton.setBounds( 25, 525, 186, 35 );
 		backgroundButton.setToolTipText( "Nächstes Hintergrundbild" );
 		backgroundButton.addActionListener( _ -> background.nextImage() );
 		getContentPane().add( backgroundButton );
 
-		fontColorButton = GuiElements.button( "Schriftfarbe", GuiElements.ACCENT, currentFontColor(), font );
+		fontColorButton = GuiElements.button( "Schriftfarbe", GuiElements.ACCENT, currentFontColor(), customFont );
 		fontColorButton.setBounds( 225, 525, 186, 35 );
 		fontColorButton.setToolTipText( "Nächste Schriftfarbe" );
 		fontColorButton.addActionListener( _ -> nextFontColor() );
@@ -222,7 +229,6 @@ class Gui extends JFrame {
 		versionInfoLabel.setForeground( color );
 		checkPic.setForeground( color );
 		hashInputField.setForeground( color );
-		hashInputField.setCaretColor( Color.WHITE );
 		algoBox.setForeground( color );
 		paste.setForeground( color );
 		delete.setForeground( color );
@@ -235,10 +241,6 @@ class Gui extends JFrame {
 
 	private void minimizeWindow() {
 		setState( Frame.ICONIFIED );
-	}
-
-	private void closeWindow() {
-		System.exit( 0 );
 	}
 
 	private static void setLookAndFeel() {

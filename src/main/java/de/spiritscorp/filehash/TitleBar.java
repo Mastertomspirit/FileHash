@@ -44,12 +44,12 @@ final class TitleBar extends JPanel {
 	private final JButton minimizeButton;
 	private final JButton closeButton;
 
-	TitleBar( final String title, final Font font, final Runnable closeAction, final Runnable minimizeAction ) {
+	TitleBar( final String title, final Font font, final Runnable minimizeAction ) {
 		setLayout( new BorderLayout( 8, 0 ) );
 		setBackground( GuiElements.PANEL );
 		setOpaque( true );
 
-		titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 16f ), Color.WHITE );
+		titleLabel = GuiElements.label( title, font.deriveFont( Font.BOLD, 26f ), Color.WHITE );
 		titleLabel.setBorder( new EmptyBorder( 0, 15, 0, 0 ) );
 		final JPanel dragArea = new JPanel();
 		dragArea.setOpaque( false );
@@ -59,7 +59,7 @@ final class TitleBar extends JPanel {
 		controls.setOpaque( false );
 		controls.setBorder( new EmptyBorder( 0, 0, 0, 0 ) );
 		minimizeButton = titleButton( "_", GuiElements.TITLE_BUTTON, font, "Minimieren", minimizeAction );
-		closeButton = titleButton( "X", GuiElements.CLOSE_BUTTON, font, "Schließen", closeAction );
+		closeButton = titleButton( "X", GuiElements.CLOSE_BUTTON, font, "Schließen", () -> System.exit( 0 ) );
 		controls.add( minimizeButton );
 		controls.add( closeButton );
 
