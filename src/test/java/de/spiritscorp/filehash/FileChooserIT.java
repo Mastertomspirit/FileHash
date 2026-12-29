@@ -20,9 +20,34 @@ package de.spiritscorp.filehash;
  * 		along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.lwjgl.util.nfd.NativeFileDialog;
+
 /**
- * Integration tests for file chooser results and native failure containment.
+ * Integration tests for native dialog path results.
  */
 class FileChooserIT {
 
+	@TempDir
+	Path tempDir;
+
+	@Test
+	void returnsExistingPathFromSuccessfulResult() throws IOException {
+		final Path selected = Files.createFile( tempDir.resolve( "selected.txt" ) );
+
+		assertEquals( selected, LwjglNativeDialog.pathResult( NativeFileDialog.NFD_OKAY, selected.toString(), null ) );
+	}
+
+	@Test
+	void returnsNullForCancelledResult() {
+		assertNull( LwjglNativeDialog.pathResult( NativeFileDialog.NFD_CANCEL, null, null ) );
+	}
 }

@@ -21,19 +21,31 @@ package de.spiritscorp.filehash;
  */
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
 /**
- * Unit tests for the native file chooser lifecycle and error handling.
+ * Unit tests for file chooser construction.
  */
 class FileChooserTest {
 
 	@Test
-	void defaultConstructorDoesNotOpenDialog() {
+	void defaultConstructorCreatesChooser() {
 		assertDoesNotThrow( () -> {
 			new FileChooser();
 		} );
 	}
 
+	@Test
+	void acceptsNativeDialog() {
+		assertDoesNotThrow( () -> {
+			new FileChooser( new LwjglNativeDialog() );
+		} );
+	}
+
+	@Test
+	void rejectsNullNativeDialog() {
+		assertThrows( NullPointerException.class, () -> new FileChooser( null ) );
+	}
 }

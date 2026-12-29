@@ -20,9 +20,48 @@ package de.spiritscorp.filehash;
  * 		along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import java.nio.file.InvalidPathException;
+import java.nio.file.Path;
+
+import org.junit.jupiter.api.Test;
+import org.lwjgl.util.nfd.NativeFileDialog;
+
 /**
- * Unit tests for native result conversion and runtime library configuration.
+ * Unit tests for native dialog result conversion.
  */
 class LwjglNativeDialogTest {
 
+	@Test
+	void convertsCancellationToNull() {
+		assertNull( LwjglNativeDialog.pathResult( NativeFileDialog.NFD_CANCEL, null, null ) );
+	}
+
+	@Test
+	void convertsSuccessfulResultToPath() {
+		final Path expected = Path.of( "selected.txt" );
+
+		assertEquals( expected, LwjglNativeDialog.pathResult( NativeFileDialog.NFD_OKAY, expected.toString(), null ) );
+	}
+
+	@Test
+	void reportsNativeError() {
+		final IllegalStateException exception = assertThrows( IllegalStateException.class,
+				() -> LwjglNativeDialog.pathResult( -1, null, "native failure" ) );
+
+		assertEquals( "Native file dialog failed: native failure", exception.getMessage() );
+	}
+
+	@Test
+	void rejectsMissingPath() {
+		assertThrows( IllegalStateException.class, () -> LwjglNativeDialog.pathResult( NativeFileDialog.NFD_OKAY, " ", null ) );
+	}
+
+	@Test
+	void rejectsInvalidPath() {
+		assertThrows( InvalidPathException.class, () -> LwjglNativeDialog.pathResult( NativeFileDialog.NFD_OKAY, "\u0000", null ) );
+	}
 }
