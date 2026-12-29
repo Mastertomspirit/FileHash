@@ -26,12 +26,12 @@ import java.util.logging.Logger;
 /**
  * @author Tom Spirit
  * @date 01/2021
- * @version 1.3.1
+ * @version 1.4.0
  *
  */
 public class Main {
 
-	public static final String APP_VERSION = "1.3.1";
+	public static final String APP_VERSION = "1.4.0";
 	public static final String LOG_NAME = "FileHash";
 
 	public static void main() {

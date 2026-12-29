@@ -33,6 +33,7 @@ import java.awt.event.MouseListener;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -58,14 +59,14 @@ class Controller implements ActionListener, MouseListener {
 
 		if( e.getSource() == gui.getFileChooseButton() ) {
 			try {
-				final Path selectedPath = new FileChooser().selectFile();
+				final Path customPath = Paths.get( System.getProperty( "user.home" ) ).resolve( "Downloads" );
+				final Path selectedPath = new FileChooser().selectFile( customPath );
 				if( selectedPath != null && Files.exists( selectedPath ) ) {
 					path = selectedPath;
 					gui.setFileChooseLabel( path.toString() );
 				}else {
 					path = null;
-					if( selectedPath != null )
-						LOG.log( Level.WARNING, "Selected file does not exist: {0}", selectedPath );
+					LOG.log( Level.WARNING, "Selected file does not exist: {0}", selectedPath );
 				}
 			}catch( final RuntimeException | LinkageError ex ) {
 				path = null;

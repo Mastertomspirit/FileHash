@@ -25,21 +25,23 @@ import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import org.lwjgl.util.nfd.NativeFileDialog;
+
 /**
  * Provides access to the operating system's file selection dialog.
  */
 final class FileChooser {
 
-	private final NativeDialog nativeDialog;
-	private final Logger logger;
+	private final LwjglNativeDialog nativeDialog;
+	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 
 	FileChooser() {
-		this( new LwjglNativeDialog(), Logger.getLogger( Main.LOG_NAME ) );
+		this(
+				new LwjglNativeDialog() );
 	}
 
-	FileChooser( final NativeDialog nativeDialog, final Logger logger ) {
+	FileChooser( final LwjglNativeDialog nativeDialog ) {
 		this.nativeDialog = Objects.requireNonNull( nativeDialog, "nativeDialog" );
-		this.logger = Objects.requireNonNull( logger, "logger" );
 	}
 
 	/**
@@ -47,12 +49,14 @@ final class FileChooser {
 	 *
 	 * @return the selected path, or {@code null} when the dialog is cancelled or cannot be started
 	 */
-	Path selectFile() {
-		try( NativeDialogSession session = nativeDialog.open() ) {
-			return session.openFile();
-		}catch( final RuntimeException | LinkageError ex ) {
-			logger.log( Level.SEVERE, "Native file dialog failed", ex );
+	Path selectFile( final Path customPath ) {
+		try {
+			return nativeDialog.openFile( customPath );
+		}catch( final LinkageError ex ) {
+			LOG.log( Level.SEVERE, "Native file dialog failed", ex );
 			return null;
+		}finally {
+			NativeFileDialog.NFD_Quit();
 		}
 	}
 }
