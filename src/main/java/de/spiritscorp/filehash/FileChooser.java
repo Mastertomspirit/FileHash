@@ -36,7 +36,7 @@ final class FileChooser {
 	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 
 	/**
-	 * Creates a file chooser backed by the default native dialog implementation.
+	 * Creates a chooser using a new {@link LwjglNativeDialog}.
 	 */
 	FileChooser() {
 		this(
@@ -44,9 +44,9 @@ final class FileChooser {
 	}
 
 	/**
-	 * Creates a file chooser with the supplied native dialog implementation.
+	 * Creates a chooser using the supplied native dialog.
 	 *
-	 * @param nativeDialog the native dialog to use
+	 * @param nativeDialog the native dialog implementation; must not be {@code null}
 	 */
 	FileChooser( final LwjglNativeDialog nativeDialog ) {
 		this.nativeDialog = Objects.requireNonNull( nativeDialog, "nativeDialog" );

@@ -60,8 +60,8 @@ final class LwjglNativeDialog {
 	 * Converts a native result code and path into an application result.
 	 *
 	 * @param result the native result code
-	 * @param path   the selected path, if one was returned
-	 * @param error  the native error message, if one was returned
+	 * @param path   the selected path when the dialog succeeds
+	 * @param error  the native error message when the dialog fails
 	 * @return the selected path, or {@code null} for cancellation
 	 */
 	static Path pathResult( final int result, final String path, final String error ) {

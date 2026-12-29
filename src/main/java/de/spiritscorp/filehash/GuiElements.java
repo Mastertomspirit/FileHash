@@ -168,7 +168,6 @@ final class GuiElements {
 	 *
 	 * @param background the base background color
 	 * @param foreground the arrow triangle color
-	 * @param accent     the accent color (reserved for further styling if needed)
 	 * @return a customized {@link ComboBoxUI}
 	 */
 	private static ComboBoxUI createCustomUI( final Color background, final Color foreground ) {
