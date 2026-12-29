@@ -20,15 +20,22 @@ package de.spiritscorp.filehash;
 		Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA
 */
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 /**
  * @author Tom Spirit
  * @date 01/2021
- * @version 1.0.1
+ * @version 1.3.1
  *
  */
 public class Main {
 
-	public static void main( final String[] args ) {
+	public static final String APP_VERSION = "1.3.1";
+	public static final String LOG_NAME = "FileHash";
+
+	public static void main() {
+		Logger.getLogger( LOG_NAME ).setLevel( Level.INFO );
 		new Controller();
 	}
 }

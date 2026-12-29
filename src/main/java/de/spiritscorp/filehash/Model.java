@@ -26,8 +26,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 class Model {
+
+	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 
 	/**
 	 *
@@ -41,18 +45,19 @@ class Model {
 		final long start = System.nanoTime();
 		try( InputStream is = Files.newInputStream( destPath ) ) {
 			messageDigest = MessageDigest.getInstance( algorithm );
-			byte[] input;
-			while( is.available() != 0 ) {
-				input = is.readNBytes( 51200 );
-				messageDigest.update( input );
+			final byte[] input = new byte[51200];
+			int bytesRead;
+			while( ( bytesRead = is.read( input ) ) != -1 ) {
+				messageDigest.update( input, 0, bytesRead );
 			}
 			final byte[] digest = messageDigest.digest();
-			System.out.println( getEndTimeFormatted( System.nanoTime() - start ) );
+			if( LOG.isLoggable( Level.INFO ) )
+				LOG.log( Level.INFO, getEndTimeFormatted( System.nanoTime() - start ) );
 			for( final byte b : digest ) {
 				sb.append( Integer.toString( ( b & 0xff ) + 0x100, 16 ).substring( 1 ) );
 			}
 		}catch( IOException | NoSuchAlgorithmException e ) {
-			e.printStackTrace();
+			LOG.log( Level.SEVERE, "The file can not be hashed ", e );
 		}
 		return sb.toString();
 	}
