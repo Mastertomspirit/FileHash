@@ -23,12 +23,14 @@ package de.spiritscorp.filehash;
 /**
  * @author Tom Spirit
  * @date 01/2021
- * @version 1.0.1
+ * @version 1.3.0
  *
  */
 public class Main {
 
-	public static void main( final String[] args ) {
+	public static final String APP_VERSION = "1.3.0";
+
+	public static void main() {
 		new Controller();
 	}
 }

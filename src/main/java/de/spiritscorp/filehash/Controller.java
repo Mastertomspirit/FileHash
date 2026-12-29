@@ -34,9 +34,12 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 class Controller implements ActionListener, MouseListener {
 
+	private static final Logger LOG = Logger.getLogger( Controller.class.getName() );
 	private Gui gui;
 	private final Controller controller;
 	private final Model model;
@@ -56,12 +59,14 @@ class Controller implements ActionListener, MouseListener {
 
 		if( e.getSource() == gui.getFileChooseButton() ) {
 			try {
-				path = new FileChooser( Paths.get( System.getProperty( "user.home" ), "Downloads" ) ).getSelectedFile().toPath();
+				path = new FileChooser( Paths.get( System.getProperty( "user.home" ), "Downloads" ), FontLoader.load( 13f ) ).getSelectedFile().toPath();
 				if( Files.exists( path ) )
 					gui.setFileChooseLabel( path.toString() );
 				else
 					path = null;
-			}catch( final NullPointerException ex ) {}
+			}catch( final NullPointerException ex ) {
+				LOG.log( Level.INFO, "No path available", ex );
+			}
 		}
 
 		if( e.getSource() == gui.getStartHashingButton() ) {
@@ -69,7 +74,7 @@ class Controller implements ActionListener, MouseListener {
 			if( path != null ) {
 				final String hashInput = gui.getHashInputField().getText().trim().toLowerCase();
 				final String hashOutput = model.getHash( path, gui.getAlgorithm().getValue() );
-				if( hashInput.length() != hashOutput.length() ) gui.getHashInputField().setText( "			Falscher Eingabe Hash" );
+				if( hashInput.length() != hashOutput.length() ) gui.getHashInputField().setText( "Falscher Eingabe Hash" );
 				gui.setOutputLabelGiven( hashInput );
 				gui.setOutputLabel( hashOutput );
 				gui.setConfirmIcon( hashInput.equals( hashOutput ) );
@@ -81,8 +86,8 @@ class Controller implements ActionListener, MouseListener {
 			String str = "";
 			try {
 				str = (String) sys.getData( DataFlavor.stringFlavor );
-			}catch( UnsupportedFlavorException | IOException e1 ) {
-				e1.printStackTrace();
+			}catch( UnsupportedFlavorException | IOException ex ) {
+				LOG.log( Level.SEVERE, "Copy to clipboard failed", ex );
 			}
 			gui.getHashInputField().setText( str );
 		}
@@ -90,7 +95,6 @@ class Controller implements ActionListener, MouseListener {
 		if( e.getSource() == gui.getDelete() ) {
 			gui.getHashInputField().setText( "" );
 		}
-
 	}
 
 	@Override
