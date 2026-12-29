@@ -5,7 +5,7 @@
 
 	<groupId>de.spiritscorp</groupId>
 	<artifactId>filehash</artifactId>
-	<version>1.2.0</version>
+	<version>1.3.1</version>
 	<packaging>jar</packaging>
 
 	<name>File Hash</name>
@@ -107,6 +107,16 @@
 					<useModulePath>true</useModulePath>
 					<reportFormat>plain</reportFormat>
 					<skipTests>${skipTests}</skipTests>
+					<consoleOutputReporter>
+						<disable>false</disable>
+					</consoleOutputReporter>
+					<statelessTestsetInfoReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5StatelessTestsetInfoTreeReporter" />
+					<statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+						<usePhrasedFileName>false</usePhrasedFileName>
+						<usePhrasedTestSuiteClassName>false</usePhrasedTestSuiteClassName>
+						<usePhrasedTestCaseClassName>true</usePhrasedTestCaseClassName>
+						<usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+					</statelessTestsetReporter>
 					<reportsDirectory>${project.build.directory}/surefire-reports</reportsDirectory>
 				</configuration>
 			</plugin>
@@ -129,6 +139,16 @@
 					<argLine>-XX:+EnableDynamicAgentLoading -Xshare:off</argLine>
 					<useModulePath>true</useModulePath>
 					<reportFormat>plain</reportFormat>
+					<consoleOutputReporter>
+						<disable>false</disable>
+					</consoleOutputReporter>
+					<statelessTestsetInfoReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5StatelessTestsetInfoTreeReporter" />
+					<statelessTestsetReporter implementation="org.apache.maven.plugin.surefire.extensions.junit5.JUnit5Xml30StatelessReporter">
+						<usePhrasedFileName>false</usePhrasedFileName>
+						<usePhrasedTestSuiteClassName>false</usePhrasedTestSuiteClassName>
+						<usePhrasedTestCaseClassName>true</usePhrasedTestCaseClassName>
+						<usePhrasedTestCaseMethodName>true</usePhrasedTestCaseMethodName>
+					</statelessTestsetReporter>
 					<reportsDirectory>${project.build.directory}/failsafe-reports</reportsDirectory>
 				</configuration>
 				<executions>

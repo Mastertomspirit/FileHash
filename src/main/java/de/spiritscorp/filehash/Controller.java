@@ -39,7 +39,7 @@ import java.util.logging.Logger;
 
 class Controller implements ActionListener, MouseListener {
 
-	private static final Logger LOG = Logger.getLogger( Controller.class.getName() );
+	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 	private Gui gui;
 	private final Controller controller;
 	private final Model model;

@@ -50,7 +50,7 @@ import javax.swing.border.LineBorder;
 class Gui extends JFrame {
 
 	private static final long serialVersionUID = 9221600233720303169L;
-	private static final Logger LOG = Logger.getLogger( Gui.class.getName() );
+	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 	private static final Color[] FONT_COLORS = {
 			new Color( 245, 247, 250 ),
 			new Color( 147, 197, 253 ),
@@ -62,7 +62,7 @@ class Gui extends JFrame {
 	};
 	private final Controller controller;
 	private final Background background;
-	private final Font customFont = FontLoader.load( 14f );
+	private final Font customFont = FontLoader.load( 15f );
 	private final ImageIcon checkOk = new ImageIcon( Gui.class.getResource( "/ok_accept_128.png" ) );
 	private final ImageIcon checkNonOk = new ImageIcon( getClass().getClassLoader().getResource( "exit_close_error_128.png" ) );
 	private final ImageIcon waiting = new ImageIcon( getClass().getClassLoader().getResource( "my_computer_icon-128.png" ) );
@@ -187,9 +187,9 @@ class Gui extends JFrame {
 		getContentPane().add( algoBox );
 
 		final String versionString = "V " + Main.APP_VERSION + "   @TheSpirit";
-		versionInfoLabel = GuiElements.label( versionString, customFont.deriveFont( 10f ), currentFontColor().brighter() );
+		versionInfoLabel = GuiElements.label( versionString, customFont.deriveFont( 13f ), currentFontColor().brighter() );
 		versionInfoLabel.setBackground( null );
-		versionInfoLabel.setBounds( 25, 600, 200, 35 );
+		versionInfoLabel.setBounds( 25, 590, 200, 35 );
 		getContentPane().add( versionInfoLabel );
 
 		backgroundButton = GuiElements.button( "Hintergrund", GuiElements.ACCENT, currentFontColor(), customFont );

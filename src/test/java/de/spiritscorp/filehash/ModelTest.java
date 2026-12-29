@@ -27,7 +27,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.util.HexFormat;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -36,32 +39,37 @@ class ModelTest {
 	@TempDir
 	Path tempDir;
 
-	private final Model model = new Model();
+	private Model model;
+
+	@BeforeEach
+	void setUp() {
+		model = new Model();
+		Logger.getLogger( Main.LOG_NAME ).setLevel( Level.OFF );
+	}
 
 	@Test
 	void hashesEmptyFile() throws Exception {
-		Path file = Files.createFile( tempDir.resolve( "empty.bin" ) );
-
-		String hash = model.getHash( file, "SHA-256" );
+		final Path file = Files.createFile( tempDir.resolve( "empty.bin" ) );
+		final String hash = model.getHash( file, "SHA-256" );
 
 		assertEquals( "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", hash );
 	}
 
 	@Test
 	void hashesEntireLargeFile() throws Exception {
-		byte[] content = new byte[150_000];
+		final byte[] content = new byte[150_000];
 		for( int i = 0; i < content.length; i++ ) {
 			content[i] = (byte) ( i * 31 );
 		}
-		Path file = Files.write( tempDir.resolve( "large.bin" ), content );
+		final Path file = Files.write( tempDir.resolve( "large.bin" ), content );
 
-		String hash = model.getHash( file, "SHA-256" );
+		final String hash = model.getHash( file, "SHA-256" );
 
 		assertEquals( sha256( content ), hash );
 		assertTrue( hash.matches( "[0-9a-f]{64}" ) );
 	}
 
-	private static String sha256( byte[] content ) throws Exception {
+	private static String sha256( final byte[] content ) throws Exception {
 		return HexFormat.of().formatHex( MessageDigest.getInstance( "SHA-256" ).digest( content ) );
 	}
 }
