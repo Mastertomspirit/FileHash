@@ -14,17 +14,13 @@ A small Swing application for checking the hash of a file against a reference va
 mvn clean verify
 ```
 
-The modular JAR is written to `target/filehash.jar`. It can be started on the class path with:
+The self-contained JAR is written to `target/filehash.jar`. It includes the LWJGL classes and the native libraries for the build operating system, so it can be started directly with:
 
 ```bash
 java -jar target/filehash.jar
 ```
 
-Or as a module with:
-
-```bash
-java --module-path target/filehash.jar --module de.spiritscorp.FileHash/de.spiritscorp.FileHash.Main
-```
+The original modular JAR remains available as `target/original-filehash.jar` for the `jlink` build. The native file dialog uses the operating system's current directory and does not apply application-specific sorting or filters.
 
 ## Application image with jlink and jpackage
 
@@ -32,9 +28,9 @@ java --module-path target/filehash.jar --module de.spiritscorp.FileHash/de.spiri
 mvn -Pjpackage clean verify
 ```
 
-The `module-info.java` descriptor declares the `de.spiritscorp.FileHash` module and its `java.desktop` dependency. The packaging profile first runs `jlink` to create `target/customjre` with the application module and launcher, then runs `jpackage` with that runtime image and writes the application image to `target/jpackage`.
+The `module-info.java` descriptor declares the `de.spiritscorp.filehash` module and its `java.desktop` dependency. The packaging profile first runs `jlink` to create `target/customjre` with the application module, LWJGL modules, and launcher. Native libraries are copied into the runtime library directory and LWJGL is configured to use them. `jpackage` then writes the application image to `target/jpackage`.
 
-The Windows profile uses `src/resources/jpackage_icon.ico`; the Linux profile uses `src/resources/jpackage_icon.png`. `filehash-build.properties` and `LICENSE` are copied into the application payload through the JPackage input directory.
+The Windows profile uses `src/main/resources/jpackage_icon.ico`; the Linux profile uses `src/main/resources/jpackage_icon.png`. `filehash-build.properties` and `LICENSE` are copied into the application payload through the JPackage input directory. A native dialog requires a desktop session; Linux also requires the system GLib/GTK libraries.
 
 The sidecar also remains available at `target/filehash-build.properties`. It contains the version, commit, branch, Java release, build time, and optionally the GPG key fingerprint. No private key is written.
 
@@ -46,7 +42,7 @@ The sidecar also remains available at `target/filehash-build.properties`. It con
 - Integration-test dependency tree: `target/failsafe-dependency-tree.txt`
 - License-header validation runs during the `validate` phase.
 
-The CI workflow builds Windows and Linux application images with tests and signing disabled. Its standalone test steps are commented out until the test suites are ready.
+The CI workflow runs the unit and integration tests and builds Windows and Linux application images with signing disabled. Packaging tests verify that the standalone JAR contains LWJGL and that the custom runtime contains its native libraries.
 
 ## Skipping steps
 

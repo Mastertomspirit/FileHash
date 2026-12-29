@@ -47,6 +47,7 @@
 		<pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
 		<pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
 		<pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
+		<pl_maven.shade.plugin.version>3.6.1</pl_maven.shade.plugin.version>
 		<pl_git.commit.id.plugin.version>10.1.1</pl_git.commit.id.plugin.version>
 		<pl_license.maven.plugin.version>5.1.2</pl_license.maven.plugin.version>
 		<pl_exec.maven.plugin.version>3.8.0</pl_exec.maven.plugin.version>
@@ -165,6 +166,7 @@
 				<artifactId>maven-dependency-plugin</artifactId>
 				<version>${pl_maven.dependency.plugin.version}</version>
 				<executions>
+					<!-- Provide the dependency module path required by jlink. -->
 					<execution>
 						<id>runtime-module-path</id>
 						<phase>prepare-package</phase>
@@ -175,6 +177,21 @@
 							<outputProperty>runtime.module.path</outputProperty>
 							<pathSeparator>${module.path.separator}</pathSeparator>
 							<includeScope>runtime</includeScope>
+						</configuration>
+					</execution>
+					<!-- Unpack only the native libraries for the build operating system. -->
+					<execution>
+						<id>unpack-lwjgl-natives</id>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>unpack-dependencies</goal>
+						</goals>
+						<configuration>
+							<includeGroupIds>org.lwjgl</includeGroupIds>
+							<includeArtifactIds>lwjgl,lwjgl-nfd</includeArtifactIds>
+							<includeClassifiers>${lwjgl.natives}</includeClassifiers>
+							<includes>**/*.so,**/*.dll,**/*.dylib</includes>
+							<outputDirectory>${project.build.directory}/lwjgl-natives</outputDirectory>
 						</configuration>
 					</execution>
 					<execution>
@@ -261,6 +278,35 @@
 					</execution>
 				</executions>
 			</plugin>
+			<!-- Create a self-contained JAR while preserving the original modular JAR for jlink. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-shade-plugin</artifactId>
+				<version>${pl_maven.shade.plugin.version}</version>
+				<executions>
+					<execution>
+						<phase>package</phase>
+						<goals>
+							<goal>shade</goal>
+						</goals>
+						<configuration>
+							<createDependencyReducedPom>false</createDependencyReducedPom>
+							<filters>
+								<filter>
+									<artifact>*:*</artifact>
+									<excludes>
+										<exclude>module-info.class</exclude>
+										<exclude>META-INF/versions/*/module-info.class</exclude>
+										<exclude>META-INF/*.SF</exclude>
+										<exclude>META-INF/*.DSA</exclude>
+										<exclude>META-INF/*.RSA</exclude>
+									</excludes>
+								</filter>
+							</filters>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-antrun-plugin</artifactId>
@@ -304,6 +350,7 @@
 							<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
 						</manifest>
 						<manifestEntries>
+							<Multi-Release>true</Multi-Release>
 							<Built-Commit>${git.commit.id.full}</Built-Commit>
 							<Built-Branch>${git.branch}</Built-Branch>
 							<Built-Java-Release>${maven.compiler.release}</Built-Java-Release>
@@ -405,34 +452,46 @@
 			<id>jpackage</id>
 			<build>
 				<plugins>
+					<!-- Run jlink before jpackage and expose its native libraries to LWJGL. -->
 					<plugin>
-						<groupId>org.codehaus.mojo</groupId>
-						<artifactId>exec-maven-plugin</artifactId>
-						<version>${pl_exec.maven.plugin.version}</version>
+						<groupId>org.apache.maven.plugins</groupId>
+						<artifactId>maven-antrun-plugin</artifactId>
+						<version>${pl_maven.antrun.plugin.version}</version>
 						<executions>
 							<execution>
 								<id>jlink-runtime</id>
 								<phase>package</phase>
 								<goals>
-									<goal>exec</goal>
+									<goal>run</goal>
 								</goals>
 								<configuration>
-									<executable>${jlink.executable}</executable>
-									<arguments>
-										<argument>--module-path</argument>
-										<argument>${project.build.directory}/${project.build.finalName}.jar${module.path.separator}${runtime.module.path}${module.path.separator}${java.home}/jmods</argument>
-										<argument>--add-modules</argument>
-										<argument>${module.name},org.lwjgl.natives,org.lwjgl.nfd.natives</argument>
-										<argument>--launcher</argument>
-										<argument>filehash=${module.name}/${main.class}</argument>
-										<argument>--compress=zip-6</argument>
-										<argument>--no-header-files</argument>
-										<argument>--no-man-pages</argument>
-										<argument>--output</argument>
-										<argument>${project.build.directory}/customjre</argument>
-									</arguments>
+									<target>
+										<exec executable="${jlink.executable}" failonerror="true">
+											<arg value="--module-path" />
+											<arg value="${project.build.directory}/original-${project.build.finalName}.jar${module.path.separator}${runtime.module.path}${module.path.separator}${java.home}/jmods" />
+											<arg value="--add-modules" />
+											<arg value="${module.name},org.lwjgl.natives,org.lwjgl.nfd.natives" />
+											<arg value="--launcher" />
+											<arg value="filehash=${module.name}/${main.class}" />
+											<arg value="--compress=zip-6" />
+											<arg value="--no-header-files" />
+											<arg value="--no-man-pages" />
+											<arg value="--output" />
+											<arg value="${project.build.directory}/customjre" />
+										</exec>
+										<copy todir="${project.build.directory}/customjre/lib" flatten="true">
+											<fileset dir="${project.build.directory}/lwjgl-natives" includes="**/*.so,**/*.dll,**/*.dylib" />
+										</copy>
+									</target>
 								</configuration>
 							</execution>
+						</executions>
+					</plugin>
+					<plugin>
+						<groupId>org.codehaus.mojo</groupId>
+						<artifactId>exec-maven-plugin</artifactId>
+						<version>${pl_exec.maven.plugin.version}</version>
+						<executions>
 							<execution>
 								<id>jpackage-image</id>
 								<phase>package</phase>

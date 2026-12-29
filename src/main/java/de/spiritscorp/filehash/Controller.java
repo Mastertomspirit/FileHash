@@ -33,7 +33,6 @@ import java.awt.event.MouseListener;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -59,15 +58,16 @@ class Controller implements ActionListener, MouseListener {
 
 		if( e.getSource() == gui.getFileChooseButton() ) {
 			try {
-				final Path homePath = Paths.get( System.getProperty( "user.home" ) );
-				final Path selectedPath = new FileChooser().selectFile( homePath.resolve( "Downloads" ) );
+				final Path selectedPath = new FileChooser().selectFile();
 				if( selectedPath != null && Files.exists( selectedPath ) ) {
 					path = selectedPath;
 					gui.setFileChooseLabel( path.toString() );
-				}else
+				}else {
 					path = null;
-				LOG.log( Level.WARNING, "File do not exists." );
-			}catch( final RuntimeException ex ) {
+					if( selectedPath != null )
+						LOG.log( Level.WARNING, "Selected file does not exist: {0}", selectedPath );
+				}
+			}catch( final RuntimeException | LinkageError ex ) {
 				path = null;
 				LOG.log( Level.SEVERE, "Native file dialog failed", ex );
 			}

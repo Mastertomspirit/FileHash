@@ -21,44 +21,38 @@ package de.spiritscorp.filehash;
  */
 
 import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.Objects;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-import org.lwjgl.PointerBuffer;
-import org.lwjgl.system.MemoryStack;
-import org.lwjgl.util.nfd.NativeFileDialog;
-
+/**
+ * Provides access to the operating system's file selection dialog.
+ */
 final class FileChooser {
 
-	Path selectFile( final Path currentPath ) {
-		initialize();
-		try( MemoryStack stack = MemoryStack.stackPush() ) {
-			final PointerBuffer outPath = stack.mallocPointer( 1 );
-			final int result = NativeFileDialog.NFD_OpenDialog( outPath, null, currentPath.toAbsolutePath().normalize().toString() );
-			return pathResult( result, outPath );
-		}finally {
-			NativeFileDialog.NFD_Quit();
-		}
+	private final NativeDialog nativeDialog;
+	private final Logger logger;
+
+	FileChooser() {
+		this( new LwjglNativeDialog(), Logger.getLogger( Main.LOG_NAME ) );
 	}
 
-	private static Path pathResult( final int result, final PointerBuffer outPath ) {
-		if( result == NativeFileDialog.NFD_CANCEL )
+	FileChooser( final NativeDialog nativeDialog, final Logger logger ) {
+		this.nativeDialog = Objects.requireNonNull( nativeDialog, "nativeDialog" );
+		this.logger = Objects.requireNonNull( logger, "logger" );
+	}
+
+	/**
+	 * Opens the native file dialog and lets the operating system choose its initial directory.
+	 *
+	 * @return the selected path, or {@code null} when the dialog is cancelled or cannot be started
+	 */
+	Path selectFile() {
+		try( NativeDialogSession session = nativeDialog.open() ) {
+			return session.openFile();
+		}catch( final RuntimeException | LinkageError ex ) {
+			logger.log( Level.SEVERE, "Native file dialog failed", ex );
 			return null;
-		if( result != NativeFileDialog.NFD_OKAY )
-			throw dialogError();
-		final long pointer = outPath.get( 0 );
-		try {
-			return Paths.get( outPath.getStringUTF8( 0 ) );
-		}finally {
-			NativeFileDialog.NFD_FreePath( pointer );
 		}
-	}
-
-	private static void initialize() {
-		if( NativeFileDialog.NFD_Init() != NativeFileDialog.NFD_OKAY )
-			throw dialogError();
-	}
-
-	private static IllegalStateException dialogError() {
-		return new IllegalStateException( "Native file dialog failed: " + NativeFileDialog.NFD_GetError() );
 	}
 }

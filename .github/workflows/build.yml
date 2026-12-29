@@ -35,14 +35,8 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Build application image
-        run: mvn -B -Pjpackage -Dgpg.skip=true -DskipTests=true -DskipITs=true verify
-
-      # Enable these steps when the test suites are ready.
-      # - name: Run unit tests
-      #   run: mvn -B test -Dgpg.skip=true
-      # - name: Run integration tests
-      #   run: mvn -B verify -Dgpg.skip=true -DskipTests=true
+      - name: Build, test, and package application image
+        run: mvn -B -Pjpackage -Dgpg.skip=true verify
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v7
