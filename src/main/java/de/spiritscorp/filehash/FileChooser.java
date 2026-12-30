@@ -21,7 +21,6 @@ package de.spiritscorp.filehash;
  */
 
 import java.nio.file.Path;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -32,24 +31,14 @@ import org.lwjgl.util.nfd.NativeFileDialog;
  */
 final class FileChooser {
 
-	private final LwjglNativeDialog nativeDialog;
 	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
+	private final LwjglNativeDialog nativeDialog;
 
 	/**
 	 * Creates a chooser using a new {@link LwjglNativeDialog}.
 	 */
 	FileChooser() {
-		this(
-				new LwjglNativeDialog() );
-	}
-
-	/**
-	 * Creates a chooser using the supplied native dialog.
-	 *
-	 * @param nativeDialog the native dialog implementation; must not be {@code null}
-	 */
-	FileChooser( final LwjglNativeDialog nativeDialog ) {
-		this.nativeDialog = Objects.requireNonNull( nativeDialog, "nativeDialog" );
+		this.nativeDialog = new LwjglNativeDialog();
 	}
 
 	/**
