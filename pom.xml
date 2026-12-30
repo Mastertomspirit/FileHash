@@ -5,13 +5,25 @@
 
 	<groupId>de.spiritscorp</groupId>
 	<artifactId>filehash</artifactId>
-	<version>1.3.1</version>
+	<version>1.4.0</version>
 	<packaging>jar</packaging>
 
 	<name>File Hash</name>
 	<description>A small Swing application for checking file hashes.</description>
 	<url>https://github.com/Mastertomspirit/FileHash</url>
 	<inceptionYear>2022</inceptionYear>
+
+	<developers>
+		<developer>
+			<id>${app.developer.id}</id>
+			<name>${app.owner}</name>
+			<email>${app.developer.email}</email>
+			<url>${app.developer.url}</url>
+			<roles>
+				<role>${app.developer.role.lead}</role>
+			</roles>
+		</developer>
+	</developers>
 
 	<licenses>
 		<license>
@@ -21,29 +33,54 @@
 		</license>
 	</licenses>
 
+	<issueManagement>
+		<system>GitHub Issues</system>
+		<url>https://github.com/Mastertomspirit/FileHash/issues</url>
+	</issueManagement>
+	<scm>
+		<connection>scm:git:git://github.com/Mastertomspirit/FileHash.git</connection>
+		<developerConnection>scm:git:ssh://github.com/Mastertomspirit/FileHash.git</developerConnection>
+		<url>https://github.com/Mastertomspirit/FileHash/tree/main</url>
+	</scm>
+
 	<properties>
 		<gpg.skip>true</gpg.skip>
 		<skipTests>false</skipTests>
 		<skipITs>false</skipITs>
-		<gpg.fingerprint>not-provided</gpg.fingerprint>
 
 		<project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-		<project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-		<maven.compiler.release>25</maven.compiler.release>
+		<project.reporting.outputEncoding>${project.build.sourceEncoding}</project.reporting.outputEncoding>
+		<javaVersion>25</javaVersion>
+		<maven.compiler.source>${javaVersion}</maven.compiler.source>
+		<maven.compiler.target>${javaVersion}</maven.compiler.target>
+		<maven.compiler.release>${javaVersion}</maven.compiler.release>
 
 		<app.owner>The Spirit</app.owner>
 		<app.developer.id>mastertomspirit</app.developer.id>
 		<app.developer.email>thespirit@spiritscorp.network</app.developer.email>
+		<app.developer.url>https://github.com/mastertomspirit</app.developer.url>
+
+		<app.developer.role.lead>Lead Developer</app.developer.role.lead>
+
+		<gpg.key>${app.developer.email}</gpg.key>
+		<gpg.keyid>4946A1BD46D461AD</gpg.keyid>
+		<gpg.fingerprint>568C24CF3DCC522DCF3C585A4946A1BD46D461AD</gpg.fingerprint>
+		<gpg.algorithm>ED25519</gpg.algorithm>
+		<gpg.owner>${app.owner} - ${gpg.key}</gpg.owner>
+		<gpg.create>19.12.2024</gpg.create>
+		<gpg.expiry>never</gpg.expiry>
 
 		<module.name>${project.groupId}.${project.artifactId}</module.name>
 		<main.class>${module.name}.Main</main.class>
 
 		<pl_clean.version>3.5.0</pl_clean.version>
 		<pl_maven.compiler.plugin.version>3.16.0</pl_maven.compiler.plugin.version>
+		<pl_properties.version>1.4.0</pl_properties.version>
 		<pl_maven.surefire.plugin.version>3.7.0</pl_maven.surefire.plugin.version>
 		<pl_maven.dependency.plugin.version>3.11.0</pl_maven.dependency.plugin.version>
 		<pl_maven.gpg.plugin.version>3.2.8</pl_maven.gpg.plugin.version>
 		<pl_maven.antrun.plugin.version>3.2.0</pl_maven.antrun.plugin.version>
+		<pl_assembly.version>3.8.0</pl_assembly.version>
 		<pl_maven.jar.plugin.version>3.5.1</pl_maven.jar.plugin.version>
 		<pl_maven.shade.plugin.version>3.6.1</pl_maven.shade.plugin.version>
 		<pl_git.commit.id.plugin.version>10.1.1</pl_git.commit.id.plugin.version>
@@ -51,6 +88,7 @@
 		<pl_jlink.version>3.3.0</pl_jlink.version>
 		<pl_jpackage.version>0.1.5</pl_jpackage.version>
 		<pl_jpackage_asm.version>9.11.1</pl_jpackage_asm.version>
+		<pl_resources.version>3.5.0</pl_resources.version>
 
 		<dep_surefire_tree>2.2.1</dep_surefire_tree>
 		<dep_junit.version>6.1.3</dep_junit.version>
@@ -74,15 +112,15 @@
 				<directory>src/test/resources</directory>
 			</testResource>
 		</testResources>
-		
+
 		<plugins>
 			<plugin>
-			    <groupId>org.apache.maven.plugins</groupId>
-			    <artifactId>maven-clean-plugin</artifactId>
-			    <version>${pl_clean.version}</version>
-			    <configuration>
-			        <force>true</force>
-			    </configuration>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-clean-plugin</artifactId>
+				<version>${pl_clean.version}</version>
+				<configuration>
+					<force>true</force>
+				</configuration>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
@@ -90,6 +128,187 @@
 				<version>${pl_maven.compiler.plugin.version}</version>
 				<configuration>
 					<release>${maven.compiler.release}</release>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>io.github.git-commit-id</groupId>
+				<artifactId>git-commit-id-maven-plugin</artifactId>
+				<version>${pl_git.commit.id.plugin.version}</version>
+				<executions>
+					<execution>
+						<id>git-metadata</id>
+						<phase>initialize</phase>
+						<goals>
+							<goal>revision</goal>
+						</goals>
+					</execution>
+				</executions>
+				<configuration>
+					<failOnNoGitDirectory>false</failOnNoGitDirectory>
+					<offline>true</offline>
+					<generateGitPropertiesFile>false</generateGitPropertiesFile>
+				</configuration>
+			</plugin>
+			<plugin>
+				<groupId>com.mycila</groupId>
+				<artifactId>license-maven-plugin</artifactId>
+				<version>${pl_license.maven.plugin.version}</version>
+				<configuration>
+					<properties>
+						<owner>${app.owner}</owner>
+						<email>${app.developer.email}</email>
+					</properties>
+					<licenseSets>
+						<licenseSet>
+							<header>config/license-header.txt</header>
+							<includes>
+								<include>src/main/java/**</include>
+								<include>src/test/java/**</include>
+							</includes>
+							<excludes>
+								<exclude>**/Main.java</exclude>
+								<exclude>**/package-info.java</exclude>
+								<exclude>**/module-info.java</exclude>
+								<exclude>src/main/resources/**</exclude>
+								<exclude>src/test/resources/**</exclude>
+							</excludes>
+						</licenseSet>
+					</licenseSets>
+					<mapping>
+						<java>JAVAPKG_STYLE</java>
+					</mapping>
+				</configuration>
+				<executions>
+					<execution>
+						<id>update-license</id>
+						<phase>validate</phase>
+						<goals>
+							<goal>format</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Provides goals to read and write properties from files or URLs, and set system properties. -->
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>properties-maven-plugin</artifactId>
+				<version>${pl_properties.version}</version>
+			</plugin>
+			<!-- Provides the ability to run Ant tasks (e.g., copying files or creating directories) within Maven. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-antrun-plugin</artifactId>
+				<version>${pl_maven.antrun.plugin.version}</version>
+				<executions>
+					<execution>
+						<id>generate-info-xml</id>
+						<phase>prepare-package</phase>
+						<goals>
+							<goal>run</goal>
+						</goals>
+						<configuration>
+							<target>
+								<condition property="gpg.is.signed" value="false" else="true">
+									<or>
+										<equals arg1="${gpg.skip}" arg2="true" />
+										<and>
+											<contains string="${sun.java.command}" substring="package" />
+											<not>
+												<contains string="${sun.java.command}" substring="verify" />
+											</not>
+											<not>
+												<contains string="${sun.java.command}" substring="install" />
+											</not>
+											<not>
+												<contains string="${sun.java.command}" substring="deploy" />
+											</not>
+										</and>
+									</or>
+								</condition>
+								<echo file="target/classes/info.xml">
+<![CDATA[<?xml version="1.0" encoding="UTF-8"?>
+<app>
+	<name>${project.name}</name>
+	<groupId>${project.groupId}</groupId>
+	<artifactId>${project.artifactId}</artifactId>
+	<description>${project.description}</description>
+	<url>${project.url}</url>
+	<inceptionYear>${project.inceptionYear}</inceptionYear>
+	<version>${project.version}</version>
+	<javaVersion>${javaVersion}</javaVersion>
+	<license>GNU GPL 3</license>
+	<developers>
+	    <developer>
+	        <name>${app.owner}</name>
+	        <email>${app.developer.email}</email>
+	        <url>${app.developer.url}</url>
+	        <roles>
+				<role>${app.developer.role.lead}</role>
+	        </roles>
+	    </developer>
+	</developers>
+	<buildEnvironment>
+	    <mavenVersion>${maven.version}</mavenVersion>
+	    <javaVendor>${java.vendor}</javaVendor>
+	    <javaRuntimeVersion>${java.runtime.version}</javaRuntimeVersion>
+		<buildTimestampUtc>${maven.build.timestamp}</buildTimestampUtc>
+		<timezone>${user.timezone}</timezone>
+	</buildEnvironment>
+	<buildOS>
+	    <arch>${os.arch}</arch>
+	    <name>${os.name}</name>
+	    <version>${os.version}</version>
+	</buildOS>
+	<git>
+	    <branch>${git.branch}</branch>
+	    <commit>
+	        <id>${git.commit.id}</id>
+	        <idShort>${git.commit.id.abbrev}</idShort>
+	        <time>${git.commit.time}</time>
+	        <user>${git.commit.user.name}</user>
+	    </commit>
+	    <dirty>${git.dirty}</dirty>
+	</git>
+	<gpg>
+	    <signed>${gpg.is.signed}</signed>
+	    <keyId>${gpg.keyid}</keyId>
+	    <fingerprint>${gpg.fingerprint}</fingerprint>
+	    <algorithm>${gpg.algorithm}</algorithm>
+	    <owner>${gpg.owner}</owner>
+	    <create>${gpg.create}</create>
+	    <expiry>${gpg.expiry}</expiry>
+	</gpg>
+</app>]]>
+		                      </echo>
+							</target>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<version>${pl_maven.jar.plugin.version}</version>
+				<configuration>
+					<archive>
+						<manifest>
+							<mainClass>${main.class}</mainClass>
+							<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
+							<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
+							<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
+						</manifest>
+						<manifestEntries>
+							<Multi-Release>true</Multi-Release>
+							<Built-Commit>${git.commit.id.full}</Built-Commit>
+							<Built-Branch>${git.branch}</Built-Branch>
+							<Built-Java-Release>${maven.compiler.release}</Built-Java-Release>
+							<Built-By>${user.name}</Built-By>
+							<Project-Name>${project.name}</Project-Name>
+							<X-Compile-Source-JDK>${maven.compiler.release}</X-Compile-Source-JDK>
+							<X-Compile-Target-JDK>${maven.compiler.release}</X-Compile-Target-JDK>
+							<GPG-Key-Fingerprint>${gpg.fingerprint}</GPG-Key-Fingerprint>
+						</manifestEntries>
+					</archive>
 				</configuration>
 			</plugin>
 			<plugin>
@@ -191,121 +410,6 @@
 				</executions>
 			</plugin>
 			<plugin>
-				<groupId>io.github.git-commit-id</groupId>
-				<artifactId>git-commit-id-maven-plugin</artifactId>
-				<version>${pl_git.commit.id.plugin.version}</version>
-				<executions>
-					<execution>
-						<id>git-metadata</id>
-						<phase>initialize</phase>
-						<goals>
-							<goal>revision</goal>
-						</goals>
-					</execution>
-				</executions>
-				<configuration>
-					<failOnNoGitDirectory>false</failOnNoGitDirectory>
-					<offline>true</offline>
-					<generateGitPropertiesFile>true</generateGitPropertiesFile>
-					<generateGitPropertiesFilename>${project.build.directory}/git.properties</generateGitPropertiesFilename>
-					<commitIdGenerationMode>full</commitIdGenerationMode>
-				</configuration>
-			</plugin>
-			<plugin>
-				<groupId>com.mycila</groupId>
-				<artifactId>license-maven-plugin</artifactId>
-				<version>${pl_license.maven.plugin.version}</version>
-				<configuration>
-					<properties>
-						<owner>${app.owner}</owner>
-						<email>${app.developer.email}</email>
-					</properties>
-					<licenseSets>
-						<licenseSet>
-							<header>license-header.txt</header>
-							<includes>
-								<include>src/main/java/**</include>
-								<include>src/test/java/**</include>
-							</includes>
-							<excludes>
-								<exclude>**/Main.java</exclude>
-								<exclude>**/package-info.java</exclude>
-								<exclude>**/module-info.java</exclude>
-								<exclude>src/main/resources/**</exclude>
-								<exclude>src/test/resources/**</exclude>
-							</excludes>
-						</licenseSet>
-					</licenseSets>
-					<mapping>
-						<java>JAVAPKG_STYLE</java>
-					</mapping>
-				</configuration>
-				<executions>
-					<execution>
-						<id>update-license</id>
-						<phase>validate</phase>
-						<goals>
-							<goal>format</goal>
-						</goals>
-					</execution>
-				</executions>
-			</plugin>
-
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-antrun-plugin</artifactId>
-				<version>${pl_maven.antrun.plugin.version}</version>
-				<executions>
-					<execution>
-						<id>write-build-metadata</id>
-						<phase>prepare-package</phase>
-						<goals>
-							<goal>run</goal>
-						</goals>
-						<configuration>
-							<target>
-								<delete dir="${project.build.directory}/jpackage-input" />
-								<mkdir dir="${project.build.directory}/jpackage-input" />
-								<echo file="${project.build.directory}/filehash-build.properties" message="filehash.version=${project.version}${line.separator}" append="false" />
-								<echo file="${project.build.directory}/filehash-build.properties" message="filehash.commit=${git.commit.id.full}${line.separator}" append="true" />
-								<echo file="${project.build.directory}/filehash-build.properties" message="filehash.branch=${git.branch}${line.separator}" append="true" />
-								<echo file="${project.build.directory}/filehash-build.properties" message="filehash.java.release=${maven.compiler.release}${line.separator}" append="true" />
-								<echo file="${project.build.directory}/filehash-build.properties" message="filehash.build.time=${maven.build.timestamp}${line.separator}" append="true" />
-								<echo file="${project.build.directory}/filehash-build.properties" message="filehash.gpg.fingerprint=${gpg.fingerprint}${line.separator}" append="true" />
-								<copy file="${project.build.directory}/filehash-build.properties" todir="${project.build.directory}/jpackage-input" />
-								<copy file="${project.basedir}/LICENSE" todir="${project.build.directory}/jpackage-input" />
-							</target>
-						</configuration>
-					</execution>
-				</executions>
-			</plugin>
-			<plugin>
-				<groupId>org.apache.maven.plugins</groupId>
-				<artifactId>maven-jar-plugin</artifactId>
-				<version>${pl_maven.jar.plugin.version}</version>
-				<configuration>
-					<archive>
-						<manifest>
-							<mainClass>${main.class}</mainClass>
-							<addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-							<addDefaultSpecificationEntries>true</addDefaultSpecificationEntries>
-							<addBuildEnvironmentEntries>true</addBuildEnvironmentEntries>
-						</manifest>
-						<manifestEntries>
-							<Multi-Release>true</Multi-Release>
-							<Built-Commit>${git.commit.id.full}</Built-Commit>
-							<Built-Branch>${git.branch}</Built-Branch>
-							<Built-Java-Release>${maven.compiler.release}</Built-Java-Release>
-							<Built-By>${user.name}</Built-By>
-							<Project-Name>${project.name}</Project-Name>
-							<X-Compile-Source-JDK>${maven.compiler.release}</X-Compile-Source-JDK>
-							<X-Compile-Target-JDK>${maven.compiler.release}</X-Compile-Target-JDK>
-							<GPG-Key-Fingerprint>${gpg.fingerprint}</GPG-Key-Fingerprint>
-						</manifestEntries>
-					</archive>
-				</configuration>
-			</plugin>
-			<plugin>
 				<artifactId>maven-jlink-plugin</artifactId>
 				<version>${pl_jlink.version}</version>
 				<extensions>true</extensions>
@@ -318,7 +422,7 @@
 					</addModules>
 				</configuration>
 			</plugin>
-				<plugin>
+			<plugin>
 				<groupId>com.github.akman</groupId>
 				<artifactId>jpackage-maven-plugin</artifactId>
 				<version>${pl_jpackage.version}</version>
@@ -344,16 +448,94 @@
 							<type>IMAGE</type>
 							<runtimeimage>target/maven-jlink/default</runtimeimage>
 							<appversion>${project.version}</appversion>
-							<copyright>GPL 3.0-or-later</copyright>
+							<copyright>GPL-3.0-or-later</copyright>
 							<description>${project.description}</description>
 							<vendor>${app.owner}</vendor>
 							<icon>${jpackage.icon}</icon>
 							<module>${module.name}/${main.class}</module>
-							<input>${project.build.directory}/jpackage-input</input>
 							<javaoptions>--add-modules=org.lwjgl.natives,org.lwjgl.nfd.natives \
-								-Xms32m -Xmx4096m \
-								--enable-native-access=access=org.lwjgl,org.lwjgl.nfd
-							</javaoptions>
+							-Xms32m -Xmx4096m \
+							--enable-native-access=org.lwjgl,org.lwjgl.nfd </javaoptions>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+			<!-- Copies project resource files (e.g., the generated `info.xml`) into the designated build target or package structure. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<version>${pl_resources.version}</version>
+				<executions>
+					<execution>
+						<id>copy-runtime-to-jar</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>target/${project.artifactId}/jar/${project.artifactId}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>target/maven-jlink/default</directory>
+									<includes>
+										<include>**/*</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+					<execution>
+						<id>copy-jar-to-runtime</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>target/${project.artifactId}/jar/${project.artifactId}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>target</directory>
+									<includes>
+										<include>${project.artifactId}.jar</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+					<execution>
+						<id>copy-info-jar</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>target/${project.artifactId}/jar/${project.artifactId}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>target/classes</directory>
+									<includes>
+										<include>info.xml</include>
+									</includes>
+								</resource>
+							</resources>
+						</configuration>
+					</execution>
+					<execution>
+						<id>copy-info-image</id>
+						<phase>package</phase>
+						<goals>
+							<goal>copy-resources</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>target/${project.artifactId}/image/${project.artifactId}</outputDirectory>
+							<resources>
+								<resource>
+									<directory>target/classes</directory>
+									<includes>
+										<include>info.xml</include>
+									</includes>
+								</resource>
+							</resources>
 						</configuration>
 					</execution>
 				</executions>
@@ -383,6 +565,45 @@
 					<bestPractices>true</bestPractices>
 				</configuration>
 			</plugin>
+			<!-- Copies project resource files (e.g., the generated `info.xml`) into the designated build target or package structure. -->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-assembly-plugin</artifactId>
+				<version>${pl_assembly.version}</version>
+				<executions>
+					<execution>
+						<id>create-jar-zip</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<finalName>${project.artifactId}-jar</finalName>
+							<appendAssemblyId>false</appendAssemblyId>
+							<outputDirectory>${project.build.directory}/${project.artifactId}/jar</outputDirectory>
+							<descriptors>
+								<descriptor>config/assembly/zip-full-jar.xml</descriptor>
+							</descriptors>
+						</configuration>
+					</execution>
+					<execution>
+						<id>create-image-zip</id>
+						<phase>package</phase>
+						<goals>
+							<goal>single</goal>
+						</goals>
+						<configuration>
+							<finalName>${project.artifactId}-image</finalName>
+							<appendAssemblyId>false</appendAssemblyId>
+							<outputDirectory>${project.build.directory}/${project.artifactId}/image</outputDirectory>
+							<descriptors>
+								<descriptor>config/assembly/zip-jpackage.xml</descriptor>
+							</descriptors>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+
 		</plugins>
 	</build>
 	<dependencies>

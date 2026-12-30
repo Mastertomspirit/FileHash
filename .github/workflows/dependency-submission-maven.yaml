@@ -1,0 +1,31 @@
+name: Dependency Submission (Maven)
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '**/pom.xml'
+
+permissions:
+  contents: write
+
+jobs:
+  maven-submission:
+    name: Submit Maven Dependencies
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: 'maven'
+
+      - name: Generate and submit Maven dependency graph
+        uses: advanced-security/maven-dependency-submission-action@v6
+        

@@ -22,6 +22,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-latest]
+
+    env:
+      MAVEN_OPTS: "--enable-native-access=ALL-UNNAMED"
+
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
