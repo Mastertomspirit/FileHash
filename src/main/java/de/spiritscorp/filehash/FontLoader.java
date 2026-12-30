@@ -27,7 +27,7 @@ import java.io.InputStream;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-public class FontLoader {
+class FontLoader {
 
 	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 

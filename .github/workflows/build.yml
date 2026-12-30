@@ -35,14 +35,14 @@ jobs:
           java-version: '25'
           cache: maven
 
-      - name: Build application image
-        run: mvn -B -Pjpackage -Dgpg.skip=true -DskipTests=true -DskipITs=true verify
+      - name: Run unit tests
+        run: mvn -B clean test
 
-      # Enable these steps when the test suites are ready.
-      # - name: Run unit tests
-      #   run: mvn -B test -Dgpg.skip=true
-      # - name: Run integration tests
-      #   run: mvn -B verify -Dgpg.skip=true -DskipTests=true
+      - name: Build application image
+        run: mvn -B -DskipTests=true clean compile jlink:jlink package
+
+      - name: Run integration tests
+        run: mvn -B -DskipTests=true clean compile jlink:jlink verify
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v7
@@ -53,5 +53,5 @@ jobs:
             target/filehash.jar
             target/filehash-build.properties
             target/git.properties
-            target/jpackage/**
+            target/filehash/**
             target/*dependency-tree.txt

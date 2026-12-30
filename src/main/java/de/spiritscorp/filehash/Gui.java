@@ -112,7 +112,7 @@ class Gui extends JFrame {
 		fileInfoLabel.setBounds( 25, 228, 313, 50 );
 		getContentPane().add( fileInfoLabel );
 
-		fileChooseLabel = GuiElements.label( "Downloads:", customFont, currentFontColor() );
+		fileChooseLabel = GuiElements.label( "Zuletzt verwendeter Ordner:", customFont, currentFontColor() );
 		fileChooseLabel.setBounds( 307, 236, 410, 35 );
 		getContentPane().add( fileChooseLabel );
 

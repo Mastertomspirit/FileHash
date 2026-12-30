@@ -20,33 +20,41 @@ package de.spiritscorp.filehash;
  * 		along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import java.awt.Dimension;
-import java.awt.Font;
-import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Locale;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
-import javax.swing.JFileChooser;
+import org.lwjgl.util.nfd.NativeFileDialog;
 
-class FileChooser extends JFileChooser {
+/**
+ * Provides access to the operating system's file selection dialog.
+ */
+final class FileChooser {
 
-	private static final long serialVersionUID = -4898558758203521262L;
-	private final int width = 1000, height = 500;
+	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
+	private final LwjglNativeDialog nativeDialog;
 
-	FileChooser( final Path currentPath, final Font font ) {
-		if( currentPath != null && Files.exists( currentPath ) ) {
-			setCurrentDirectory( currentPath.toFile() );
-		}else {
-			setCurrentDirectory( new File( System.getProperty( "user.home" ) ) );
+	/**
+	 * Creates a chooser using a new {@link LwjglNativeDialog}.
+	 */
+	FileChooser() {
+		this.nativeDialog = new LwjglNativeDialog();
+	}
+
+	/**
+	 * Opens the native file dialog with the supplied initial path.
+	 *
+	 * @param customPath the initial path passed to the native dialog
+	 * @return the selected path, or {@code null} when the dialog is cancelled or a native linkage error occurs
+	 */
+	Path selectFile( final Path customPath ) {
+		try {
+			return nativeDialog.openFile( customPath );
+		}catch( final LinkageError ex ) {
+			LOG.log( Level.SEVERE, "Native file dialog failed", ex );
+			return null;
+		}finally {
+			NativeFileDialog.NFD_Quit();
 		}
-		setLocale( Locale.getDefault() );
-		setPreferredSize( new Dimension( width, height ) );
-		setDialogTitle( "Datei oder Verzeichnis auswählen" );
-		setFileSelectionMode( JFileChooser.FILES_AND_DIRECTORIES );
-		setMultiSelectionEnabled( false );
-		setAcceptAllFileFilterUsed( true );
-		setFont( font );
-		showDialog( FileChooser.this, "Auswählen" );
 	}
 }

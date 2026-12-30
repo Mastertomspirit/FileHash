@@ -59,13 +59,18 @@ class Controller implements ActionListener, MouseListener {
 
 		if( e.getSource() == gui.getFileChooseButton() ) {
 			try {
-				path = new FileChooser( Paths.get( System.getProperty( "user.home" ), "Downloads" ), FontLoader.load( 13f ) ).getSelectedFile().toPath();
-				if( Files.exists( path ) )
+				final Path customPath = Paths.get( System.getProperty( "user.home" ) ).resolve( "Downloads" );
+				final Path selectedPath = new FileChooser().selectFile( customPath );
+				if( selectedPath != null && Files.exists( selectedPath ) ) {
+					path = selectedPath;
 					gui.setFileChooseLabel( path.toString() );
-				else
+				}else {
 					path = null;
-			}catch( final NullPointerException ex ) {
-				LOG.log( Level.INFO, "No path available", ex );
+					LOG.log( Level.WARNING, "Selected file does not exist: {0}", selectedPath );
+				}
+			}catch( final RuntimeException | LinkageError ex ) {
+				path = null;
+				LOG.log( Level.SEVERE, "Native file dialog failed", ex );
 			}
 		}
 

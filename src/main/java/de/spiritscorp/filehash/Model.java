@@ -34,10 +34,11 @@ class Model {
 	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 
 	/**
+	 * Calculates the hexadecimal hash of a file.
 	 *
-	 * @param destPath
-	 * @param algorithm
-	 * @return String
+	 * @param destPath  the file to hash
+	 * @param algorithm the message-digest algorithm name, for example {@code SHA-256}
+	 * @return the lowercase hexadecimal hash, or an empty string if the file cannot be hashed
 	 */
 	String getHash( final Path destPath, final String algorithm ) {
 		MessageDigest messageDigest;
