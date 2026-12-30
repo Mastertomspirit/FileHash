@@ -68,28 +68,35 @@ final class TitleBar extends JPanel {
 		add( controls, BorderLayout.EAST );
 
 		final MouseAdapter dragHandler = new MouseAdapter() {
-			private Point previous;
+			private Point dragOffset;
 
 			@Override
 			public void mousePressed( final MouseEvent e ) {
-				if( SwingUtilities.isLeftMouseButton( e ) )
-					previous = e.getLocationOnScreen();
+				dragOffset = null;
+				if( SwingUtilities.isLeftMouseButton( e ) ) {
+					final Window window = SwingUtilities.getWindowAncestor( TitleBar.this );
+					if( window != null ) {
+						final Point mouseLocation = e.getLocationOnScreen();
+						final Point windowLocation = window.getLocationOnScreen();
+						dragOffset = new Point( mouseLocation.x - windowLocation.x, mouseLocation.y - windowLocation.y );
+					}
+				}
 			}
 
 			@Override
 			public void mouseDragged( final MouseEvent e ) {
-				if( previous == null )
+				if( dragOffset == null )
 					return;
-				final Point current = e.getLocationOnScreen();
 				final Window window = SwingUtilities.getWindowAncestor( TitleBar.this );
-				if( window != null )
-					window.setLocation( window.getX() + current.x - previous.x, window.getY() + current.y - previous.y );
-				previous = current;
+				if( window != null ) {
+					final Point mouseLocation = e.getLocationOnScreen();
+					window.setLocation( mouseLocation.x - dragOffset.x, mouseLocation.y - dragOffset.y );
+				}
 			}
 
 			@Override
 			public void mouseReleased( final MouseEvent e ) {
-				previous = null;
+				dragOffset = null;
 			}
 		};
 		titleLabel.addMouseListener( dragHandler );
