@@ -1,61 +1,109 @@
 # FileHash
 
-A small Swing application for checking the hash of a file against a reference value. It supports MD5, SHA, SHA-2, and SHA-3 algorithms.
+[![GitHub Release](https://img.shields.io/github/v/release/Mastertomspirit/FileHash?style=flat&logo=github)](https://github.com/Mastertomspirit/FileHash/releases/latest)
+[![Java 25](https://img.shields.io/badge/Java-25-ED8B00?style=flat&logo=openjdk&logoColor=white)](https://adoptium.net/)
+[![CI Build](https://img.shields.io/github/actions/workflow/status/Mastertomspirit/FileHash/build.yaml?branch=main&label=Build&style=flat&logo=githubactions&logoColor=white)](https://github.com/Mastertomspirit/FileHash/actions/workflows/build.yaml)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue?style=flat&logo=gnu&logoColor=white)](LICENSE)
 
-## Requirements
+A lightweight, cross-platform desktop application for computing and verifying file checksums against a reference hash value. Built with Java Swing and native system file dialogs, FileHash keeps integrity checks quick and straightforward without command-line overhead.
 
-- JDK 25 with `jlink` and `jpackage` for JVM and application-image builds.
-- Maven 3.9 or newer.
-- Git for build metadata.
+## Features
 
-## JVM build and tests
+- **Multiple Hash Algorithms:** Compute and compare checksums using **MD5**, **SHA**, **SHA-2**, and **SHA-3**.
+- **Reference Comparison:** Paste an expected hash value to check directly whether a file matches.
+- **Customizable Appearance:** Switch the **background** and **color scheme** directly within the application.
+- **Modern Swing Interface:** Clean layout with a custom title bar, reliable window dragging across multiple displays, and the bundled **Love Ya Like A Sister** font (`LoveYaLikeASister-Regular.ttf`) for consistent appearance across operating systems.
+- **Native System File Dialogs:** Uses the operating system's native file picker (via LWJGL/NFD) on Windows and Linux.
+- **Transparent Build Info:** Release packages include an `info.xml` file documenting version, Java runtime, OS, Git commit, and GPG signing metadata.
 
-Compile the application and run the unit tests with:
+## Screenshots
 
-```bash
-mvn clean test
-```
+<div align="center">
+	<img src="config/img/filehash-default.webp" title="FileHash app with default font" alt="Default font" width=300 height=175 />&emsp;
+	<img src="config/img/filehash-green.webp" title="FileHash app with green fong" alt="Green font" width=300 height=175 />
+</div>
 
-The package phase writes the modular application JAR to `target/filehash.jar`. It requires the LWJGL dependencies on the module path; it is not a self-contained executable JAR. The native file dialog uses the initial path supplied by the controller and does not apply application-specific sorting or filters.
+## Getting Started (Users)
 
-## Application image with jlink and jpackage
+Download the latest release archive for your platform from the [Releases](https://github.com/Mastertomspirit/FileHash/releases/latest) page:
 
-Build the runtime and application image with:
+- **Application Image (`filehash-image`):** Self-contained bundle with its own runtime—no separate Java installation required.
+  - **Windows (`.zip`):** Extract the archive and run `filehash.exe` directly from the extracted folder.
+  - **Linux (`.tar.gz`):** Extract the archive and run `bin/filehash` inside the extracted folder.
+- **JAR + Runtime (`filehash-jar`):** Contains `filehash.jar` alongside the bundled `jlink` runtime image (plus `filehash.jar.asc` when signed).
 
-```bash
-mvn -DskipTests=true clean compile jlink:jlink package
-```
+### Platform Notes
 
-The `maven-jlink-plugin` creates the runtime image in `target/maven-jlink/default`. The `jpackage-maven-plugin` writes the application image to `target/filehash/image`. Set `JPACKAGE_HOME` to a JDK 25 installation with `jpackage` when required by the plugin configuration.
+- **Build Environment:** Prebuilt release artifacts are compiled on **Windows 11** and **Debian Trixie** *(see the bundled `info.xml` for full OS, JVM, and Git build metadata)*.
+- **Linux:** Native file dialogs require an active desktop session with system **GLib/GTK** libraries. Distributions older than Debian Trixie may run into library compatibility differences (e.g., `glibc`).
+- **File Dialog Behavior:** Native OS dialogs use the operating system's default folder memory, sorting, and grouping without application-specific file filters.
 
-The `module-info.java` descriptor declares the `de.spiritscorp.filehash` module and its `java.desktop` dependency. The LWJGL modules are included by the build configuration. The Windows profile uses `src/main/resources/jpackage_icon.ico`; the Linux profile uses `src/main/resources/jpackage_icon.png`. `filehash-build.properties` and `LICENSE` are copied into the application payload through the JPackage input directory. A native dialog requires a desktop session; Linux also requires the system GLib/GTK libraries.
+### Verifying Downloads
 
-The sidecar also remains available at `target/filehash-build.properties`. It contains the version, commit, branch, Java release, build time, and optionally the GPG key fingerprint. No private key is written.
+**Always verify every downloaded file before extracting or running it** to confirm its integrity and authenticity. Release artifacts ship with detached ASCII-armored GPG signatures (`.asc`) signed with the author's key:
 
-## Tests and reports
+- **Owner:** `The Spirit <thespirit@spiritscorp.network>`
+- **Key ID:** `4946A1BD46D461AD`
+- **Fingerprint:** `568C 24CF 3DCC 522D CF3C 585A 4946 A1BD 46D4 61AD`
+- **Algorithm:** `ED25519`
 
-- Surefire unit tests: `mvn test`
-- Failsafe integration tests: `mvn verify`
-- Unit-test dependency tree: `target/surefire-dependency-tree.txt`
-- Integration-test dependency tree: `target/failsafe-dependency-tree.txt`
-- License-header validation runs during the `validate` phase.
+1. Import the author's public key *(once)* over an encrypted keyserver connection:
 
-The CI workflow runs the unit tests and builds Windows and Linux application images with signing disabled.
+  ```bash
+  gpg --keyserver hkps://keys.openpgp.org --recv-keys 4946A1BD46D461AD
+  ```
 
-## Skipping steps
+2. Verify the downloaded file against its matching `.asc` signature:
+
+  ```bash
+  gpg --verify <file>.asc <file>
+  ```
+
+Make sure the output reports a **`Good signature`** matching the fingerprint `568C 24CF 3DCC 522D CF3C 585A 4946 A1BD 46D4 61AD` *(a warning that the key is not certified with a trusted signature is normal until you trust it locally — what matters is the exact fingerprint match)*. **Do not extract or run the file if verification fails or reports a bad signature.**
+
+---
+
+## Building from Source (Keynotes)
+
+### Requirements
+
+- **JDK 25** (including `jlink` and `jpackage`)
+- **Maven 3.9+** (or the included `./mvnw` wrapper)
+- **Git** (for commit metadata in `info.xml`)
+
+### Standard Build & Tests
+
+| Task | Command |
+| :--- | :--- |
+| Compile & run unit tests | `mvn clean test` |
+| Build JAR, `jlink` runtime, `jpackage` image & archives | `mvn -DskipTests=true clean package` |
+| Run unit + integration tests (`failsafe`) | `mvn verify` |
+| Build signed release artifacts | `mvn -Dgpg.skip=false -Dgpg.key=<key-id> clean verify` |
+
+*Set `JPACKAGE_HOME` to a JDK 25 installation with `jpackage` when required by your environment. For GPG signing, provide the passphrase via `GPG_PASSPHRASE` or a local GPG agent.*
+
+### Output Locations
+
+- Modular JAR: `target/filehash.jar` *(requires LWJGL dependencies on the module path)*
+- Runtime image: `target/maven-jlink/classifiers/runtime` (attached archive: `target/filehash-runtime.zip`)
+- Release bundles & archives: `target/filehash-<version>/jar/` and `target/filehash-<version>/image/`
+- GPG signatures: `target/*.asc` (`filehash.jar.asc` is also copied into the `jar` bundle)
+- Build metadata: `info.xml` (bundled in both package outputs)
+- Dependency trees: `target/filehash-dependency-tree.txt` (`compile`) & `target/failsafe-dependency-tree.txt` (`integration-test`)
+- License header checks run automatically during `validate`.
+
+### Skipping Steps
 
 ```bash
 mvn -DskipTests=true -DskipITs=true -Dgpg.skip=true package
 ```
 
-- `-DskipTests=true` skips Surefire unit tests.
-- `-DskipITs=true` skips Failsafe integration tests.
-- `-Dgpg.skip=true` skips GPG signing; signing is disabled by default.
-- `-Dlicense.skip=true` skips license-header validation.
-- `-Dmaven.test.skip=true` also skips test compilation.
-
-To enable signing locally, use `-Dgpg.skip=false -Dgpg.key=<key-id>` and provide the passphrase through the `GPG_PASSPHRASE` environment variable or the local GPG agent. For CI, use GitHub Secrets rather than committing key material. The sidecar fingerprint can be supplied with `-Dgpg.fingerprint=<fingerprint>`.
+- `-DskipTests=true` – skip Surefire unit tests
+- `-DskipITs=true` – skip Failsafe integration tests
+- `-Dgpg.skip=true` – skip GPG signing *(default)*
+- `-Dlicense.skip=true` – skip license-header validation
+- `-Dmaven.test.skip=true` – skip compiling and running tests
 
 ## License
 
-FileHash is distributed under the GNU General Public License, version 3 or later. See `LICENSE`.
+FileHash is distributed under the **GNU General Public License, version 3 or later**. See [LICENSE](LICENSE) for full details.
