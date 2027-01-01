@@ -28,4 +28,3 @@ jobs:
 
       - name: Generate and submit Maven dependency graph
         uses: advanced-security/maven-dependency-submission-action@v6
-        

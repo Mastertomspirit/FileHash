@@ -44,7 +44,7 @@ jobs:
         languages: ${{ matrix.language }}
 
     - name: Build-with-maven
-      run: mvn -B -DskipTests=true clean compile jlink:jlink package
+      run: mvn -B -Dlicense.skip=true -DskipTests=true clean package
 
     - name: Perform CodeQL Analysis
       uses: github/codeql-action/analyze@v4

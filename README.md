@@ -32,6 +32,15 @@ Download the latest release archive for your platform from the [Releases](https:
   - **Linux (`.tar.gz`):** Extract the archive and run `bin/filehash` inside the extracted folder.
 - **JAR + Runtime (`filehash-jar`):** Contains `filehash.jar` alongside the bundled `jlink` runtime image (plus `filehash.jar.asc` when signed).
 
+> [!NOTE]
+> When running the JAR directly, you must grant native access and add the LWJGL native modules:
+>
+> ```bash
+> ./bin/java --enable-native-access=org.lwjgl,org.lwjgl.nfd --add-modules=org.lwjgl.natives,org.lwjgl.nfd.natives -jar filehash.jar
+> ```
+>
+> *On Windows, use `.\bin\java.exe` instead of `./bin/java`.*
+
 ### Platform Notes
 
 - **Build Environment:** Prebuilt release artifacts are compiled on **Windows 11** and **Debian Trixie** *(see the bundled `info.xml` for full OS, JVM, and Git build metadata)*.
@@ -75,12 +84,12 @@ Make sure the output reports a **`Good signature`** matching the fingerprint `56
 
 | Task | Command |
 | :--- | :--- |
-| Compile & run unit tests | `mvn clean test` |
-| Build JAR, `jlink` runtime, `jpackage` image & archives | `mvn -DskipTests=true clean package` |
-| Run unit + integration tests (`failsafe`) | `mvn verify` |
-| Build signed release artifacts | `mvn -Dgpg.skip=false -Dgpg.key=<key-id> clean verify` |
+| Compile & run unit tests | `./mvnw clean test` |
+| Build JAR, `jlink` runtime, `jpackage` image & archives | `./mvnw -DskipTests=true clean package` |
+| Run unit + integration tests (`failsafe`) | `./mvnw verify` |
+| Build signed release artifacts | See [sign with wrapper](config/sign-with-wrapper.md) for secure signing |
 
-*Set `JPACKAGE_HOME` to a JDK 25 installation with `jpackage` when required by your environment. For GPG signing, provide the passphrase via `GPG_PASSPHRASE` or a local GPG agent.*
+*Set `JPACKAGE_HOME` to a JDK 25 installation with `jpackage` when required by your environment.*
 
 ### Output Locations
 
@@ -95,14 +104,16 @@ Make sure the output reports a **`Good signature`** matching the fingerprint `56
 ### Skipping Steps
 
 ```bash
-mvn -DskipTests=true -DskipITs=true -Dgpg.skip=true package
+./mvnw -Dlicense.skip=true -DskipTests=true -DskipITs=true -Dgpg.skip=false package
 ```
 
-- `-DskipTests=true` – skip Surefire unit tests
-- `-DskipITs=true` – skip Failsafe integration tests
+##### Defaults:
+
+- `-DskipTests=false` – skip Surefire unit tests
+- `-DskipITs=false` – skip Failsafe integration tests
 - `-Dgpg.skip=true` – skip GPG signing *(default)*
-- `-Dlicense.skip=true` – skip license-header validation
-- `-Dmaven.test.skip=true` – skip compiling and running tests
+- `-Dlicense.skip=false` – skip license-header validation
+- `-Dmaven.test.skip=false` – skip compiling and running tests
 
 ## License
 

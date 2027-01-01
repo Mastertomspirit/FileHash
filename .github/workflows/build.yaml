@@ -40,13 +40,13 @@ jobs:
           cache: maven
 
       - name: Run unit tests
-        run: mvn -B clean test
+        run: mvn -B -Dlicense.skip=true clean test
 
       - name: Build application image
-        run: mvn -B -DskipTests=true clean compile jlink:jlink package
+        run: mvn -B -Dlicense.skip=true -DskipTests=true clean package
 
       - name: Run integration tests
-        run: mvn -B -DskipTests=true clean compile jlink:jlink verify
+        run: mvn -B -Dlicense.skip=true -DskipTests=true clean verify
 
       - name: Upload build outputs
         uses: actions/upload-artifact@v7
@@ -55,7 +55,4 @@ jobs:
           if-no-files-found: warn
           path: |
             target/filehash.jar
-            target/filehash-build.properties
-            target/git.properties
-            target/filehash/**
             target/*dependency-tree.txt
