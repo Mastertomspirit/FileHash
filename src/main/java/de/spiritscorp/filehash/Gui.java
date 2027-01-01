@@ -52,13 +52,13 @@ class Gui extends JFrame {
 	private static final long serialVersionUID = 9221600233720303169L;
 	private static final Logger LOG = Logger.getLogger( Main.LOG_NAME );
 	private static final Color[] FONT_COLORS = {
-			new Color( 245, 247, 250 ),
-			new Color( 147, 197, 253 ),
-			new Color( 134, 239, 172 ),
-			new Color( 253, 230, 138 ),
-			new Color( 249, 168, 212 ),
-			new Color( 253, 186, 116 ),
-			new Color( 103, 232, 249 ),
+			new Color( 245, 247, 250 ), // Weiß (Off-White) - #F5F7FA
+			new Color( 147, 197, 253 ), // Hellblau - #93C5FD
+			new Color( 57, 255, 20 ), // Neongrün - #39FF14
+			new Color( 255, 230, 0 ), // Gelb - #FFE600
+			new Color( 255, 45, 149 ), // Pink - #FF2D95
+			new Color( 255, 115, 0 ), // Kräftiges Orange - #FF7300
+			new Color( 0, 245, 212 ), // Türkis - #00F5D4
 	};
 	private final Controller controller;
 	private final Background background;
